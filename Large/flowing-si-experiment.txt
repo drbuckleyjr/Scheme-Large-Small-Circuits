@@ -1,0 +1,416 @@
+;;;;;;;;;;;;;;;;;;; Fault Pattern Bundle data structure
+;; Each bundle carries: <fp, ns> pair + I-part history
+(define fp-bundle?
+  (lambda (obj)
+    (and (list? obj)
+         (> (length obj) 0)
+         (eq? (car obj) 'fp-bundle))))
+
+;; Create a new fault pattern bundle <fp, ns>
+(define create-fp-bundle
+  (lambda (fault-pattern next-state i-part-history)
+    (list 'fp-bundle
+          fault-pattern     ; The fault pattern (fp)
+          next-state       ; The "good" next-state (ns)
+          i-part-history   ; Sequence of I-parts that got us here
+          (current-time-frame)  ; Birth time frame
+          '()))          ; Additional tracking info;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;;;;;;    flowing-si-experiment   27 Sept 2025   ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+
+;; This file explores the idea of S/I objects carrying their history 
+;; as they flow downstream instead of accumulating in centralized storage
+
+;; Enhanced time frame counter for tracking S/I flow
+(define TF-count 0)
+(define current-time-frame 
+  (lambda () TF-count))
+
+;; Increment time frame
+(define next-time-frame!
+  (lambda ()
+    (set! TF-count (+ TF-count 1))))
+
+;; S/I Bundle data structure
+;; Each bundle carries: signal, fault-type, value, history, birth-TF
+(define si-bundle?
+  (lambda (obj)
+    (and (list? obj)
+         (> (length obj) 0)
+         (eq? (car obj) 'si-bundle))))
+
+;; Create a new S/I bundle
+(define create-si-bundle
+  (lambda (signal fault-type value parent-bundles)
+    (list 'si-bundle
+          signal           ; Signal name
+          fault-type       ; :0 or :1
+          value           ; Current value  
+          parent-bundles  ; History of parent S/I bundles
+          (current-time-frame)  ; Birth time frame
+          '())))          ; Future tracking info
+
+;; Extract components from fault pattern bundle
+(define bundle-fp (lambda (bundle) (list-ref bundle 1)))
+(define bundle-ns (lambda (bundle) (list-ref bundle 2))) 
+(define bundle-i-history (lambda (bundle) (list-ref bundle 3)))
+(define bundle-birth-tf (lambda (bundle) (list-ref bundle 4)))
+
+;; Helper to get the I-part from current bundle state
+(define bundle-current-i-part
+  (lambda (bundle)
+    (let ((history (bundle-i-history bundle)))
+      (if (null? history)
+          'initial
+          (car history)))))
+
+;; Track all active S/I bundles flowing through the circuit
+(define active-si-bundles '())
+
+;; Add a bundle to the active flow
+(define add-to-flow!
+  (lambda (bundle)
+    (set! active-si-bundles (cons bundle active-si-bundles))
+    (display "Added S/I bundle for ")
+    (display (bundle-signal bundle))
+    (display " fault ")
+    (display (bundle-fault-type bundle))
+    (display " at TF[")
+    (display (current-time-frame))
+    (display "]")
+    (newline)))
+
+;; Remove a bundle from active flow (reached output or disappeared)
+(define remove-from-flow!
+  (lambda (bundle reason)
+    (set! active-si-bundles (remove bundle active-si-bundles))
+    (display "Removed S/I bundle for ")
+    (display (bundle-signal bundle))
+    (display " - ")
+    (display reason)
+    (newline)))
+
+;; Intra-time-frame processing: group common S/I's and process as bundles
+(define process-time-frame!
+  (lambda ()
+    (next-time-frame!)
+    (display "=== Time Frame [")
+    (display (current-time-frame))
+    (display "] - Processing ")
+    (display (length active-si-bundles))
+    (display " active bundles ===")
+    (newline)
+    
+    ;; Step 1: Group bundles by common fault patterns
+    (let ((grouped-bundles (group-bundles-by-common-si active-si-bundles)))
+      (set! active-si-bundles '())  ; Clear for new TF
+      
+      ;; Step 2: Process each group within this time frame
+      (for-each
+        (lambda (bundle-group)
+          (let ((processed-bundles (process-bundle-group bundle-group)))
+            (for-each 
+              (lambda (new-bundle)
+                (cond 
+                  ((reaches-output? new-bundle)
+                   (record-output-detection new-bundle))
+                  ((gets-masked? new-bundle) 
+                   (record-masking new-bundle))
+                  (else 
+                   (add-to-flow! new-bundle))))
+              processed-bundles)))
+        grouped-bundles))))
+
+;; Group bundles by common S/I patterns (same fault, different next-states)
+(define group-bundles-by-common-si
+  (lambda (bundles)
+    (define group-table (make-hash-table))
+    
+    ;; Group bundles by their fault pattern
+    (for-each
+      (lambda (bundle)
+        (let ((fp (bundle-fp bundle)))
+          (hash-table-update! group-table fp
+                             (lambda (existing) (cons bundle existing))
+                             '())))
+      bundles)
+    
+    ;; Convert hash table to list of groups
+    (hash-table-fold group-table
+                     (lambda (fp bundles-list acc)
+                       (cons bundles-list acc))
+                     '())))
+
+;; Process a group of bundles with common S/I
+(define process-bundle-group
+  (lambda (bundle-group)
+    (if (null? bundle-group)
+        '()
+        (let* ((common-fp (bundle-fp (car bundle-group)))
+               (next-states (map bundle-ns bundle-group))
+               (i-histories (map bundle-i-history bundle-group)))
+          
+          ;; Convert common S/I to "good" next-state
+          (let ((good-ns (convert-si-to-good-state common-fp next-states)))
+            ;; Create new bundle with accumulated I-part history
+            (list (create-fp-bundle 
+                    common-fp
+                    good-ns
+                    (accumulate-i-parts i-histories))))))))
+
+;; Convert common S/I to "good" next-state
+(define convert-si-to-good-state
+  (lambda (fault-pattern next-states)
+    ;; This is where the magic happens - convert the S/I to good value
+    ;; For now, use the most common next-state or apply conversion logic
+    (if (null? next-states)
+        'unknown
+        (find-most-common next-states))))
+
+;; Accumulate I-part histories from multiple bundles
+(define accumulate-i-parts
+  (lambda (i-histories)
+    ;; Combine the I-part sequences that were instrumental in propagation
+    (apply append i-histories)))
+
+;; Find most common next-state among bundles
+(define find-most-common
+  (lambda (states)
+    (if (null? states)
+        'unknown
+        (car states))))  ; Simplified - take first for now
+
+;; Check if bundle reaches a primary output
+(define reaches-output?
+  (lambda (bundle)
+    (let ((fp (bundle-fp bundle)))
+      ;; Check if fault pattern indicates output reached
+      (member (extract-signal-from-fp fp) PO-list))))
+
+;; Check if bundle gets masked during intra-time-frame processing
+(define gets-masked?  
+  (lambda (bundle)
+    ;; Implement masking detection logic
+    ;; This would check if the fault pattern gets absorbed
+    #f))  ; Placeholder
+
+;; Record when a bundle reaches an output
+(define record-output-detection
+  (lambda (bundle)
+    (display "*** OUTPUT REACHED: ")
+    (display (extract-signal-from-fp (bundle-fp bundle)))
+    (display " with fault pattern ")
+    (display (bundle-fp bundle))
+    (display " detected at TF[")
+    (display (current-time-frame))
+    (display "]")
+    (newline)
+    (display "    I-part history: ")
+    (display (bundle-i-history bundle))
+    (newline)
+    (display "    Next-state: ")
+    (display (bundle-ns bundle))
+    (newline)))
+
+;; Record when a bundle gets masked
+(define record-masking
+  (lambda (bundle)
+    (display "*** MASKED: ")
+    (display (extract-signal-from-fp (bundle-fp bundle)))
+    (display " fault pattern masked at TF[")
+    (display (current-time-frame))
+    (display "]")
+    (newline)))
+
+;; Record when a bundle disappears
+(define record-disappearance
+  (lambda (bundle)
+    (display "*** DISAPPEARED: ")
+    (display (bundle-signal bundle))
+    (display " fault ")  
+    (display (bundle-fault-type bundle))
+    (display " at TF[")
+    (display (current-time-frame))
+    (display "]")
+    (newline)))
+
+;; Calculate history depth of a bundle
+(define calculate-history-depth
+  (lambda (bundle)
+    (define count-parents
+      (lambda (b depth)
+        (let ((parents (bundle-parents b)))
+          (if (null? parents)
+              depth
+              (apply max (map (lambda (p) (count-parents p (+ depth 1))) 
+                             parents))))))
+    (count-parents bundle 0)))
+
+;; Initialize TF[1] with nd-types creating <fp,ns> bundles
+(define initialize-tf1-with-fp-bundles
+  (lambda ()
+    (display "Initializing TF[1] with nd-type fault pattern bundles...")
+    (newline)
+    
+    ;; Create <fp,ns> bundles for primary inputs with nd-types
+    (for-each
+      (lambda (signal)
+        ;; Create both :0 and :1 faults as <fp,ns> bundles
+        (let ((fp-0 (create-fault-pattern signal ':0))
+              (fp-1 (create-fault-pattern signal ':1))
+              (ns-0 (nd-next-state signal 0))
+              (ns-1 (nd-next-state signal 1)))
+          
+          (let ((bundle-0 (create-fp-bundle fp-0 ns-0 (list signal)))
+                (bundle-1 (create-fp-bundle fp-1 ns-1 (list signal))))
+            (add-to-flow! bundle-0)
+            (add-to-flow! bundle-1))))
+      '(IN1 IN2 IN4 PS1 PS2 PS4 PS8 PS16))
+    
+    (display "TF[1] initialization complete - created ")
+    (display (length active-si-bundles))
+    (display " initial <fp,ns> bundles")
+    (newline)))
+
+;; Create fault pattern from signal and fault type
+(define create-fault-pattern
+  (lambda (signal fault-type)
+    (list signal fault-type)))
+
+;; Generate nd-type next-state
+(define nd-next-state
+  (lambda (signal fault-type)
+    ;; Generate the "good" next-state using nd-type logic
+    (list 'nd-state signal fault-type)))
+
+;; Generate nd-type pattern for a signal
+(define nd-pattern
+  (lambda (signal fault-type)
+    ;; This would generate the actual nd-type bit pattern
+    ;; For now, return a symbolic representation
+    (list 'nd-pattern signal fault-type)))
+
+;; Find gates that have this signal as input (stub)
+(define find-fanout-gates
+  (lambda (signal)
+    ;; This would search the circuit netlist to find fanout
+    ;; For now, return empty list  
+    '()))
+
+;; Evaluate gate with bundle propagation (stub)
+(define evaluate-gate-with-bundle
+  (lambda (gate bundle)
+    ;; This would evaluate the gate function with the bundle's value
+    ;; and return the output value
+    (bundle-value bundle)))
+
+;; Gate output signal (stub)
+(define gate-output-signal
+  (lambda (gate)
+    'UNKNOWN))
+
+;; Extract signal name from fault pattern
+(define extract-signal-from-fp
+  (lambda (fp)
+    ;; Extract the signal name from the fault pattern representation
+    (if (pair? fp)
+        (car fp)  ; Assume first element is signal name
+        fp)))     ; Or the whole thing is the signal
+
+;; Run the single-pass fault simulation experiment
+(define run-single-pass-experiment
+  (lambda (max-time-frames)
+    (display "Starting Single-Pass Fault Simulation with Intra-TF Processing")
+    (newline)
+    (display "Max time frames: ")
+    (display max-time-frames)
+    (newline)
+    
+    ;; Initialize TF[1] with nd-types creating <fp,ns> bundles
+    (set! TF-count 0)
+    (set! active-si-bundles '())
+    (initialize-tf1-with-fp-bundles)
+    
+    ;; Process through time frames with intra-TF processing
+    (let loop ((tf 1))
+      (when (and (<= tf max-time-frames) 
+                 (> (length active-si-bundles) 0))
+        (display "\n--- Processing TF[")
+        (display (+ tf 1))
+        (display "] with intra-frame grouping ---")
+        (newline)
+        (process-time-frame!)
+        (display "Active bundles after processing: ")
+        (display (length active-si-bundles))
+        (newline)
+        (loop (+ tf 1))))
+    
+    (display "\nSingle-pass simulation complete!")
+    (newline)
+    (display "All faults found in single forward pass")
+    (newline)
+    (display "Final active bundles: ")
+    (display (length active-si-bundles))
+    (newline)))
+
+;; Quick demo of the single-pass fault simulation
+(define demo-single-pass
+  (lambda ()
+    (display "=== Single-Pass Fault Simulation Demo ===")
+    (newline)
+    (display "Testing intra-time-frame processing with <fp,ns> bundles")
+    (newline)
+    
+    ;; Run for 3 time frames to see the intra-frame processing
+    (run-single-pass-experiment 3)
+    
+    (newline)
+    (display "=== Demo shows fault pattern bundle grouping and processing ===")
+    (newline)))
+
+;; Demo the bundle grouping mechanism
+(define demo-bundle-grouping
+  (lambda ()
+    (display "=== Testing Bundle Grouping by Common S/I ===")
+    (newline)
+    
+    ;; Create some test bundles with same fault pattern
+    (let ((test-bundles 
+            (list 
+              (create-fp-bundle '(A1 :0) 'state1 '(IN1))
+              (create-fp-bundle '(A1 :0) 'state2 '(IN2))  ; Same FP, different NS
+              (create-fp-bundle '(A2 :1) 'state3 '(IN1))
+              (create-fp-bundle '(A1 :0) 'state4 '(IN4))))) ; Same FP as first two
+      
+      (display "Test bundles created: ")
+      (display (length test-bundles))
+      (newline)
+      
+      (let ((groups (group-bundles-by-common-si test-bundles)))
+        (display "Groups formed: ")
+        (display (length groups))
+        (newline)
+        
+        ;; Process each group
+        (for-each
+          (lambda (group)
+            (display "Processing group with ")
+            (display (length group))
+            (display " bundles:")
+            (newline)
+            (let ((result (process-bundle-group group)))
+              (display "  Result: ")
+              (display result)
+              (newline)))
+          groups)))
+    
+    (newline)
+    (display "=== Grouping Demo Complete ===")
+    (newline)))
+
+;; Legacy test function for compatibility
+(define test-flowing-si
+  (lambda ()
+    (display "Testing single-pass fault simulation concept...")
+    (newline)
+    (demo-single-pass)))

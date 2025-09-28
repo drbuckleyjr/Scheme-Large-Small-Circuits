@@ -1,0 +1,89 @@
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;;;;;;;;;;;   decomp-map.txt   25 Aug 2016 @ 5:57PM   ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+;-----------------------------------------------------------------------------------------
+;
+;	((name ((label (func))..))..) list of named sublists of labelled functions
+;	
+;	 (name ((label (func))..))    get a named sublist
+;	 
+;	  name                        save the name
+;	  
+;	       ((label (func))..)     save the sublist
+;	       
+;	        (label (func))        get a labelled function
+;	        
+;	               (func)         save the function
+;	               
+;	                S/I           decompose the function into its S/Is
+;	                
+;	               (S/I (NS(S/I).IX))  for each S/I, construct a new labelled function
+;	                                     where the new label is S/I and the value of
+;	                                     the new function is NS(S/I).IX
+;	       ((label (func))..)     build a new sublist using these new labelled functions
+;	       
+;	 (name ((label (func))..))    use the saved name and the new sublist to build a
+;	                                new named sublist
+;
+;	((name ((label (func))..))..) use the new named sublists to build a new list of
+;	                                named sublists
+;
+;
+;   (get-sublist ns1-s 4096 '() '() '())
+;
+;-----------------------------------------------------------------------------------------
+
+
+(define decompose-map
+  ; receives a list of named-sublists of labelled-functions
+  ; decompses each function into S/Is and maps each S/I to NS
+  ; returns list of named-sublists of S/I-labelled NSs
+  (lambda (slot)
+    (get-named-sublist slot '())))
+
+
+(define get-named-sublist
+  (lambda (slot WORK)
+    (cond ((null? slot) WORK)
+          ; returns a list of named-sublists of labelled-functions
+          (else
+            (let* ((name (caar slot))
+                   (sublist (cadar slot)))
+              (get-named-sublist (cdr slot)
+                 (cons (list name (get-labelled-function sublist '())) WORK)))))))
+
+
+(define get-labelled-function
+  (lambda (sublist WORK)
+    (cond ((null? sublist) WORK)
+            ; returns a list of labelled functions
+          (else
+            (let* ((labelled-function (car sublist)))
+              (get-labelled-function (cdr sublist)
+                 (append (decompose-function labelled-function '(1) '()) WORK)))))))
+
+
+(define decompose-function
+  (lambda (labelled-function mask WORK)
+    (cond ((= (car mask) limit) WORK)
+            ; returns a list of labelled-functions
+          (else
+            (let* ((function (cadr labelled-function))
+                   (intersect-result (car (intersect function mask))))
+              (if (> intersect-result 0)
+                  (decompose-function
+                    labelled-function (list (* 2 (car mask))) 
+                    (cons (list intersect-result (map-SI intersect-result)) WORK))
+                  (decompose-function
+                    labelled-function (list (* 2 (car mask))) WORK)))))))
+
+
+(define map-SI
+  ; map numeric SI to function NS
+  (lambda (num)
+    (let* ((SI (cadr (assoc num NUM->SI)))
+           (NS (cadr (assoc SI SI->NS)))
+           (func (cadr (assoc NS NS->func))))
+      func)))
+
+;-----------------------------------------------------------------------------------------

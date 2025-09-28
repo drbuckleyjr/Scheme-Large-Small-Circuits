@@ -1,0 +1,293 @@
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;;;;;;;;;;    SMALL   7 Apr 2019    9:25AM    ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+
+;; SMALL is a sequential circuit having two state lines, 
+;;      two input lines, and one output line.
+
+
+(define SMALL '(IN1 IN2 PS1 PS2	        ; Sorted circuit-level 0 signals
+                NIN1 NIN2 NPS1 NPS2 I3  ; Level 1
+                I0 I1 I2 S0 S1 S2 NI3   ; Level 2
+                S1I3 S2I1 S0I1 S1NI3    ; Level 3
+                 S2I0 OUT                 ; More level 3
+                NS1 NS2))               ; Level 4
+
+
+(define CIRCUIT SMALL)
+
+
+(define PROP-NAME-TABLE
+              '((IN1 IN1-s) (IN2 IN2-s) (PS1 PS1-s)
+                (PS2 PS2-s) (NIN1 NIN1-s) (NIN2 NIN2-s)
+                (NPS1 NPS1-s) (NPS2 NPS2-s) (I3 I3-s)
+                (I0 I0-s) (I1 I1-s) (I2 I2-s)
+                (S0 S0-s) (S1 S1-s)
+                (S2 S2-s) (NI3 NI3-s) (S1I3 S1I3-s)
+                (S2I1 S2I1-s) (S0I1 S0I1-s) (S1NI3 S1NI3-s)
+                (S2I0 S2I0-s) (OUT OUT-s) (NS1 NS1-s) (NS2 NS2-s)))
+
+
+(define ENAB-NAME-TABLE
+              '((IN1 IN1-1) (IN2 IN2-1) (PS1 PS1-1)
+                (PS2 PS2-1) (NIN1 NIN1-1) (NIN2 NIN2-1)
+                (NPS1 NPS1-1) (NPS2 NPS2-1) (I3 I3-1)
+                (I0 I0-1) (I1 I1-1) (I2 I2-1)
+                (S0 S0-1) (S1 S1-1)
+                (S2 S2-1) (NI3 NI3-1) (S1I3 S1I3-1)
+                (S2I1 S2I1-1) (S0I1 S0I1-1) (S1NI3 S1NI3-1)
+                (S2I0 S2I0-1) (OUT OUT-1) (NS1 NS1-1) (NS2 NS2-1)))
+
+
+(define PO-LIST '(OUT))
+
+
+
+(define last-output 'OUT)
+
+
+
+(define DETECTED-FAULTS '())
+
+
+
+(define DETECTED-OUTPUTS '())
+
+;-----------------------------------------------------------------------------------
+
+;; The IGNORE-FAULTS file includes the name of stuck-at-0 and stuck-at-1
+;; faults for every signal listed above in the circuit definition list.
+
+
+(define IGNORE-FAULTS '(out:0 out:1 ps2:0 ps2:1 
+  nps1:0 nps1:1 ps1:1 ps1:0 s1:1 
+  s1:0 nin2:0 nin2:1 in2:1 in2:0
+  in1:0 in1:1 i2:1 i2:0 s2i0:0 
+  s2i0:1 i0:1 i0:0 s1ni3:0 s1ni3:1 
+  ni3:0 ni3:1 s0i1:0 s0i1:1 s0:1 
+  s0:0 ns2:1 ns2:0 ns1:1 ns1:0 
+  i3:0 i3:1 s1i3:1 s1i3:0 i1:0 
+  i1:1 nin1:1 nin1:0 s2:0 s2:1 
+  nps2:1 nps2:0 s2i1:1 s2i1:0))
+
+;-----------------------------------------------------------------------------------
+
+
+;; The following definitions comprise the NETLIST for the circuit SMALL. 
+;;      The format for each signal definition is 
+;;      < circuit-level, stuck-at-0 fault-name, stuck-at-1 fault-name, 
+;;          gate-type, three unused slots, gate input signal-names >
+
+
+(define IN1 '#(0 (IN1:0 IN1:1) *PI* () () ()))
+
+(define IN2 '#(0 (IN2:0 IN2:1) *PI* () () ()))
+
+(define PS1 '#(0 (PS1:0 PS1:1) *PI* () () ()))
+
+(define PS2 '#(0 (PS2:0 PS2:1) *PI* () () ()))
+
+(define NIN1 '#(1 (NIN1:0 NIN1:1) *NOT* () () () IN1))
+
+(define NIN2 '#(1 (NIN2:0 NIN2:1) *NOT* () () () IN2))
+
+(define NPS1 '#(1 (NPS1:0 NPS1:1) *NOT* () () () PS1))
+
+(define NPS2 '#(1 (NPS2:0 NPS2:1) *NOT* () () () PS2))
+
+(define I0 '#(2 (I0:0 I0:1) *2AND* () () () NIN1 NIN2))
+
+(define I1 '#(2 (I1:0 I1:1) *2AND* () () () NIN1 IN2))
+
+(define I2 '#(2 (I2:0 I2:1) *2AND* () () () IN1 NIN2))
+
+(define I3 '#(1 (I3:0 I3:1) *2AND* () () () IN1 IN2))
+
+(define S0 '#(2 (S0:0 S0:1) *2AND* () () () NPS1 NPS2))
+
+(define S1 '#(2 (S1:0 S1:1) *2AND* () () () NPS1 PS2))
+
+(define S2 '#(2 (S2:0 S2:1) *2AND* () () () PS1 NPS2))
+
+(define NI3 '#(2 (NI3:0 NI3:1) *NOT* () () () I3))
+
+(define S0I1 '#(3 (S0I1:0 S0I1:1) *2AND* () () () S0 I1))
+
+(define S1I3 '#(3 (S1I3:0 S1I3:1) *2AND* () () () S1 I3))
+
+(define S2I0 '#(3 (S2I0:0 S2I0:1) *2AND* () () () S2 I0))
+
+(define S2I1 '#(3 (S2I1:0 S2I1:1) *2AND* () () () S2 I1))
+
+(define OUT '#(3 (OUT:0 OUT:1) *2AND* () () () S1 I2))
+
+(define S1NI3 '#(3 (S1NI3:0 S1NI3:1) *2AND* () () () S1 NI3))
+
+(define NS1 '#(4 (NS1:0 NS1:1) *2OR* () () () S1I3 S2I1))
+
+(define NS2 '#(4 (NS2:0 NS2:1) *3OR* () () () S0I1 S1NI3 S2I0))
+
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; Creating storage locations for constants and variables.
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+
+(define *all-ones* '())	;; will be initialized before used
+(define *all-zeros* '())
+(define largest-plus-one #b10000000000000000)
+(define limit largest-plus-one) ; value for including state S3
+; (define limit 4096) ; default value for excluding state S3
+ 
+
+
+
+(define in1-s '())  ;; fault-objects are stored in the -s locations
+(define in1-1 '())  ;; path-enabling functions (1-sets) are stored in the -1 locations
+(define in2-s '())  ;; originally intended for unused slots in the netlist definitions,
+(define in2-1 '())  ;; but this is easier, and operates much faster.
+(define ps1-s '())
+(define ps1-1 '())
+(define ps2-s '())
+(define ps2-1 '())
+(define nin1-s '())
+(define nin1-1 '())
+(define nin2-s '())
+(define nin2-1 '())
+(define nps1-s '())
+(define nps1-1 '())
+(define nps2-s '())
+(define nps2-1 '())
+(define i0-s '())
+(define i0-1 '())
+(define i1-s '())
+(define i1-1 '())
+(define i2-s '())
+(define i2-1 '())
+(define i3-s '())
+(define i3-1 '())
+(define ni3-s '())
+(define ni3-1 '())
+(define s0-s '())
+(define s0-1 '())
+(define s1-s '())
+(define s1-1 '())
+(define s2-s '())
+(define s2-1 '())
+(define s0i1-s '())
+(define s0i1-1 '())
+(define s1i3-s '())
+(define s1i3-1 '())
+(define s1ni3-s '())
+(define s1ni3-1 '())
+(define s2i0-s '())
+(define s2i0-1 '())
+(define s2i1-s '())
+(define s2i1-1 '())
+(define out-s '())
+(define out-1 '())
+(define ns1-s '())
+(define ns1-1 '())
+(define ns2-s '())
+(define ns2-1 '())
+
+
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;  SETUP initializes 1-sets, and displays length of detected-faults.    ;;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+(define setup
+ (lambda ()
+   (set! in2-s '())
+   (set! in2-1 '(#b1010101010101010))
+   (set! in1-s '())
+   (set! in1-1 '(#b1100110011001100))
+   (set! ps2-s '())
+   (set! ps2-1 '(#b1111000011110000))
+   (set! ps1-s '())
+   (set! ps1-1 '(#b1111111100000000))
+   (set! *all-ones* '(#b1111111111111111))
+   (set! *all-zeros* '(#b0000000000000000))
+   (display "total number of detected-faults is ")
+   (display (length detected-faults))
+   (set! TF-count 0)
+   (newline)))
+
+
+(define displayb ; naive conversion of function for display as binary number
+  (lambda (x)
+    (printf "~16,'0b" x)))
+
+;------------------------------------------------------------------------
+
+(define NUM->SI
+  '((32768 S3.I3) (16384 S3.I2) (8192 S3.I1) (4096 S3.I0)
+    (2048 S2.I3)  (1024 S2.I2)  (512 S2.I1)  (256 S2.I0)
+    (128 S1.I3)   (64 S1.I2)    (32 S1.I1)   (16 S2.I0)
+    (8 S0.I3)     (4 S0.I2)     (2 S0.I1)    (1 S0.I0)
+    (0 root)))
+
+(define SI->NS
+  '((S0.I0 S0.IX) (S0.I1 S1.IX) (S0.I2 S0.IX) (S0.I3 S0.IX)
+    (S1.I0 S1.IX) (S1.I1 S1.IX) (S1.I2 S1.IX) (S1.I3 S2.IX)
+    (S2.I0 S1.IX) (S2.I1 S2.IX) (S2.I2 S0.IX) (S2.I3 S0.IX)
+    (S3.I0 S0.IX) (S3.I1 S0.IX) (S3.I2 S0.IX) (S3.I3 S0.IX)))
+
+(define NS->func
+  '((S0.IX (15)) (S1.IX (240)) (S2.IX (3840))))
+
+;------------------------------------------------------------------------
+
+(define set-ps-lines
+  (lambda ()
+    (set! ps1-s (decompose-map ns1-s))
+    (set! ps2-s (decompose-map ns2-s))))
+
+;------------------------------------------------------------------------
+
+(define make-history
+  (lambda ()
+    (set! history-file    ; defined in nwsmlibr.txt
+      (cons
+        (vector TF-count
+                "out" (translate out-s)
+                "ns1" (translate ns1-s)
+                "ns2" (translate ns2-s)
+                "ps1" (translate ps1-s)
+                "ps2" (translate ps2-s))
+        history-file))))
+
+(define ps-history
+  (lambda ()
+    (newline)
+    (display "ps1  ")
+    (display (translate ps1-s))
+    (newline)
+    (newline)
+    (display "ps2  ")
+    (display (translate ps2-s))
+    (newline)
+    (newline)))
+
+(define ns-history
+  (lambda ()
+    (newline)
+    (display "ns1  ")
+    (display (translate ns1-s))
+    (newline)
+    (newline)
+    (display "ns2  ")
+    (display (translate ns2-s))
+    (newline)
+    (newline)))
+
+(define out-history
+  (lambda ()
+    (newline)
+    (display "out  ")
+    (display (translate out-s))
+    (newline)
+    (newline)))
+
+;------------------------------------------------------------------------

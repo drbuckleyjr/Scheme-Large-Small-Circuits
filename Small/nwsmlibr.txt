@@ -1,0 +1,265 @@
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;;;;;;;;;    nwsmlibr.txt    9 Sept 2016   9:28PM    ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+(define get-assignments-MIT
+  (lambda ()
+    (set! TF-count (+ 1 TF-count))
+    (set! detected-outputs '())
+    (set! SW4 #f)
+    (determine-PO-requirements circuit)
+    (newline)
+    (display "TF[")
+    (display TF-count)
+    (display "]    ")
+    (end-cleanup)
+    (display "Found [")
+    (display (length (delete-duplicates detected-outputs)))
+    (display "] faults, and the following [")
+    (display (length (list-diff (delete-duplicates detected-faults) ignore-faults)))
+    (display "] faults are as-yet undetected:  ")
+    (display (list-diff (delete-duplicates detected-faults) ignore-faults))
+    (newline)
+    (newline)
+    (set-ps-lines)  ; defined in the circuit file
+    (make-history)))
+
+(define ga get-assignments-MIT)
+
+(define sw4 #t)  ; sw4 = #T -> update detected-faults with contents of OUT
+                 ; sw4 = #F -> don't update detected-faults
+
+(define sw5 #t)  ; sw5 = #T -> update 1-sets
+                 ; sw5 = #F -> don't update 1-sets
+
+(define sw6 #t)  ; sw6 = #T -> continuous operation to end
+                 ; sw6 = #F -> break at each gate
+                 
+(define sw7 #f)  ; sw7 = #T -> use single fault and faulty 1-sets
+                 ; sw7 = #F -> use normal 1-sets
+
+(define target '())  ; target will be a quoted signal-name, e.g., 'S2NI3.
+(define fault '())   ; a quoted fault-name, e.g., 'S2NI3:0
+(define repl-local-fault '())  ; replacement local-fault
+(define TF-count 0)
+(define break-time '())  ; use a quoted signal-name, e.g., 'S2NI3.
+
+
+(define determine-PO-requirements
+          ; this is the main loop in the program
+  (lambda (circuit)
+    (letrec
+      ((helper1
+         (lambda (network)
+           (cond ((null? network) '())
+                 (else
+                   (let* 
+                     ((signal (car network))
+                      (proc (eval (vector-ref (eval signal) 2)))
+          ; apply proc to signal
+                      (result (force (proc signal)))
+          ; result = #(prop-func-loc prop-func-val enab-func-loc enab-func-val)
+          ; extract elements of result
+                      (prop-func-loc (vector-ref result 0))
+                      (prop-func-val (vector-ref result 1))
+                      (enab-func-loc (vector-ref result 2))
+                      (enab-func-val (vector-ref result 3)))
+          ; save prop-func
+                     (eval `(set! ,prop-func-loc ',prop-func-val))
+          ; save enab-func 
+                     (if SW5 (eval `(set! ,enab-func-loc ',enab-func-val)))
+;-----------------------------------------------------------------------------------
+                     
+          ; replace local-fault if signal = target
+                     (if (equal? signal target)
+                         (let* ((loc-fault (assoc fault prop-func-val))
+                                (r-slot (remove loc-fault prop-func-val))
+                                (nu-slot (cons (car repl-local-fault) r-slot)))
+                           (eval `(set! ,prop-func-loc ',nu-slot))))
+
+;-----------------------------------------------------------------------------------
+
+;                    (display signal)
+;                    (display " ")
+
+;-----------------------------------------------------------------------------------
+
+          ; update detected-outputs if SW4=F
+                     (if (and (not SW4) (member signal PO-list))
+                         (set! detected-outputs
+                           (letrec
+                             ((helper2
+                                (lambda (PO-slot WORK)
+                                  (cond ((null? PO-slot)
+                                         (delete-duplicates WORK))
+                                        (else
+                                          (helper2
+                                            (cdr PO-slot)
+                                            (cons (caar PO-slot) WORK)))))))
+                             (helper2
+                               (eval (cadr (assoc signal prop-name-table)))
+                               detected-outputs))))
+
+;-----------------------------------------------------------------------------------
+
+          ; turn ON SW4 if signal = last-output
+                     (if (equal? signal last-output)
+                         (set! SW4 #t))
+
+;-----------------------------------------------------------------------------------
+
+          ; update detected-faults if SW4=T
+                     (if (and SW4 (member signal PO-list))
+                         (set! detected-faults
+                           (letrec
+                             ((helper3
+                                (lambda (PO-slot WORK)
+                                  (cond ((null? PO-slot)
+                                         (delete-duplicates WORK))
+                                        (else
+                                          (helper3
+                                            (cdr PO-slot)
+                                            (cons (caar PO-slot) WORK)))))))
+                             (helper3
+                               (eval (cadr (assoc signal prop-name-table)))
+                               detected-faults))))
+
+;-----------------------------------------------------------------------------------
+
+          ; get the next signal
+                     (helper1 (cdr network))))))))
+          ; get the first signal
+      (helper1 circuit))))
+
+
+(define *cons-if-not-duplicate* ; build a list without duplicates, i.e., a set
+  (lambda (object objects-list)
+    (if (member object objects-list)
+        objects-list
+        (cons object objects-list))))
+
+
+(define REMOVE
+  (lambda (OBJ $LIST)
+    (letrec
+      ((helper
+         (lambda (OBJ $LIST WORK)
+           (cond ((null? $LIST) WORK)
+                 (else
+                   (if (equal? OBJ (car $LIST))
+                       (helper OBJ (cdr $LIST) WORK)
+                       (helper OBJ (cdr $LIST)
+                               (cons (car $LIST) WORK))))))))
+      (helper OBJ $LIST '()))))
+
+
+(define delete-duplicates ; eliminate duplicate members of a list
+  (lambda (objects-list)
+    (letrec ((helper
+               (lambda (first-list second-list)
+                 (cond ((null? first-list) second-list)
+                       ((member (car first-list) (cdr first-list))
+                        (helper (cdr first-list) second-list))
+                       (else
+                         (helper
+                           (cdr first-list)
+                           (cons (car first-list) second-list)))))))
+      (helper objects-list '()))))
+
+
+(define vf vector-ref)
+
+
+(define intersect ; intersect two or more lists (sets)
+  (lambda (func-1 . other-funcs)
+    (letrec
+      ((helper
+         (lambda (other-functions output-func)
+           (cond
+             ((null? other-functions) output-func)
+             (else
+               (helper
+                 (cdr other-functions)
+                 (list (logand
+                         (car output-func)
+                         (caar other-functions)))))))))
+      (helper other-funcs func-1))))
+
+
+(define union ; form union of two or more lists (sets)
+  (lambda (func-1 . other-funcs)
+    (letrec
+      ((helper
+         (lambda (other-functions output-func)
+           (cond
+             ((null? other-functions) output-func)
+             (else
+               (helper
+                 (cdr other-functions)
+                 (list (logior
+                         (car output-func)
+                         (caar other-functions)))))))))
+      (helper other-funcs func-1))))
+
+
+(define invert ; form one's complement of a function value
+  (lambda (func)
+    (let ((result (lognot (car func))))
+      (if (positive? result)
+          (list result)
+          (list (+ largest-plus-one result)))))) ; change 2's compl. to 1's compl.
+
+
+(define compress ; does nothing
+  (lambda (func)
+    func))
+
+
+(define form-difference ; forms a difference of two lists (sets)
+  (lambda (func1 func2)
+    (intersect func1 (invert func2))))
+
+
+(define list-diff ; forms difference between two regular lists, L2 - L1
+                  ; will return () if L1 >= L2
+    (lambda (L1 L2)
+      (cond ((null? L1) L2)
+            ((member (car L1) L2)
+             (list-diff (cdr L1) (remove (car L1) L2)))
+            (else
+              (list-diff (cdr L1) L2)))))
+
+(define my-setup
+  (lambda (quoted-list-of-faults)
+    (set! detected-faults (list-diff quoted-list-of-faults ignore-faults))
+    (setup)))
+
+(define fault-setup
+  (lambda (quoted-list-of-single-fault)
+    (set! detected-faults (list-diff quoted-list-of-single-fault ignore-faults))
+    (set! sw7 #t)
+    (set! fault (car quoted-list-of-single-fault))
+    (setup)))
+
+(define end-cleanup
+  (lambda ()
+    (set! detected-faults 
+      (delete-duplicates (append detected-faults detected-outputs)))))
+
+(define cycle-TFs
+  (lambda (count)
+    (cond ((> count 0)
+           (ga)
+           (cycle-TFs (- count 1)))
+          (else
+           (display " ! ")))))
+
+(define history-file '())
+
+(define history
+  (lambda ()
+    (newline)
+    (display history-file)
+    (newline)
+    (newline)))
+
+

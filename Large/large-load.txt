@@ -1,0 +1,23 @@
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;;;;;;    large-load   27 Sept 2025   9:40AM    ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+
+(define large-load
+  (lambda ()
+    (case-sensitive #f)
+    (load "/home/dr/Scheme/Large/large.txt")
+    ;; Load experimental flowing S/I files
+    (load "/home/dr/Scheme/Large/combined-load.txt")
+    (load "/home/dr/Scheme/Large/flowing-si-experiment.txt") 
+    (load "/home/dr/Scheme/Large/large-analysis.txt")
+    (load "/home/dr/Scheme/Large/experimental-summary.txt")
+    ;; Note: Small folder files would need to be accessible
+    ;; (load "/home/dr/Scheme/Small/nwrlsm-1.txt")
+    ;; (load "/home/dr/Scheme/Small/nwrlsm-2.txt")
+    ;; (load "/home/dr/Scheme/Small/nwrlsm-3.txt")
+    ;; (load "/home/dr/Scheme/Small/nwsmfltr_WIP-1.txt")
+    ;; (load "/home/dr/Scheme/Small/nwsmlibr.txt")
+    ;; (load "/home/dr/Scheme/Small/WORK/decomp-map.txt")
+    ;; (load "/home/dr/Scheme/Small/WORK/decomp-trans-1.txt")
+    (display "Large circuit with experimental flowing S/I loaded")
+    (newline)))

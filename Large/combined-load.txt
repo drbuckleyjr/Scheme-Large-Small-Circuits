@@ -1,0 +1,134 @@
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;;;;;;    combined-load   27 Sept 2025   ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+
+(define combined-load
+  (lambda ()
+    (case-sensitive #f)
+    ;; Load Large circuit structure
+    (load "/home/dr/Scheme/Large/large.txt")
+    
+    ;; Load Small circuit components (adjust paths as needed)
+    ;; These would need to be accessible or copied to the workspace
+    ;; (load "/home/dr/Scheme/Small/nwrlsm-1.txt")
+    ;; (load "/home/dr/Scheme/Small/nwrlsm-2.txt") 
+    ;; (load "/home/dr/Scheme/Small/nwrlsm-3.txt")
+    ;; (load "/home/dr/Scheme/Small/nwsmfltr_WIP-1.txt")
+    ;; (load "/home/dr/Scheme/Small/nwsmlibr.txt")
+    ;; (load "/home/dr/Scheme/Small/WORK/decomp-map.txt")
+    ;; (load "/home/dr/Scheme/Small/WORK/decomp-trans-1.txt")
+    
+    (display "Combined Large+Small workspace loaded")
+    (newline)))
+
+;; Enhanced TF[1] initialization using nd-types and complements
+;; This creates more diverse fault paths than using null values
+(define initialize-tf1-with-nd-types
+  (lambda ()
+    (display "Initializing TF[1] with nd-types and their complements...")
+    (newline)
+    
+    ;; Create nd-type patterns for primary inputs
+    ;; Each gets both the type and its complement
+    (set! in1-nd-type (create-nd-type-pattern 'IN1))
+    (set! in1-complement (complement in1-nd-type))
+    (set! in2-nd-type (create-nd-type-pattern 'IN2))  
+    (set! in2-complement (complement in2-nd-type))
+    (set! in4-nd-type (create-nd-type-pattern 'IN4))
+    (set! in4-complement (complement in4-nd-type))
+    
+    ;; PS lines get nd-types too
+    (set! ps1-nd-type (create-nd-type-pattern 'PS1))
+    (set! ps1-complement (complement ps1-nd-type))
+    (set! ps2-nd-type (create-nd-type-pattern 'PS2))
+    (set! ps2-complement (complement ps2-nd-type))
+    (set! ps4-nd-type (create-nd-type-pattern 'PS4))
+    (set! ps4-complement (complement ps4-nd-type))
+    (set! ps8-nd-type (create-nd-type-pattern 'PS8))
+    (set! ps8-complement (complement ps8-nd-type))
+    (set! ps16-nd-type (create-nd-type-pattern 'PS16))
+    (set! ps16-complement (complement ps16-nd-type))
+    
+    (display "TF[1] nd-type initialization complete")
+    (newline)))
+
+;; Helper function to create nd-type patterns
+(define create-nd-type-pattern
+  (lambda (signal-name)
+    ;; This would create a pattern based on the signal
+    ;; For now, returning a placeholder
+    (case signal-name
+      ((IN1) 'nd-in1-pattern)
+      ((IN2) 'nd-in2-pattern) 
+      ((IN4) 'nd-in4-pattern)
+      ((PS1) 'nd-ps1-pattern)
+      ((PS2) 'nd-ps2-pattern)
+      ((PS4) 'nd-ps4-pattern)
+      ((PS8) 'nd-ps8-pattern)
+      ((PS16) 'nd-ps16-pattern)
+      (else 'nd-default-pattern))))
+
+;; Enhanced S/I bundle structure that carries its history
+(define make-si-bundle
+  (lambda (signal fault-type current-value history-chain)
+    (list 'si-bundle
+          signal
+          fault-type  ; :0 or :1
+          current-value
+          history-chain  ; List of previous S/I decisions
+          (current-time-frame))))
+
+;; Function to propagate S/I bundles downstream  
+(define propagate-si-bundle
+  (lambda (bundle gate-inputs gate-function)
+    (let ((signal (cadr bundle))
+          (fault-type (caddr bundle)) 
+          (value (cadddr bundle))
+          (history (car (cddddr bundle))))
+      ;; Evaluate gate function with bundle value
+      (let ((new-value (apply gate-function 
+                             (map get-bundle-value gate-inputs))))
+        ;; Create new bundle carrying forward the history
+        (make-si-bundle signal 
+                       fault-type
+                       new-value 
+                       (cons bundle history))))))
+
+;; Get the current value from an S/I bundle
+(define get-bundle-value  
+  (lambda (bundle)
+    (if (eq? (car bundle) 'si-bundle)
+        (cadddr bundle)  ; Return the current value
+        bundle)))        ; Or just return if not a bundle
+
+;; Track S/I bundles as they flow to outputs or disappear
+(define track-si-flow
+  (lambda (bundle)
+    (let ((signal (cadr bundle))
+          (history (car (cddddr bundle))))
+      (cond
+        ((member signal PO-list)
+         (display "S/I bundle reached output: ")
+         (display signal)
+         (display " with history length: ")
+         (display (length history))
+         (newline))
+        ((si-bundle-disappears? bundle)
+         (display "S/I bundle disappeared at: ")
+         (display signal)
+         (newline))))))
+
+;; Check if an S/I bundle disappears (gets masked/absorbed)
+(define si-bundle-disappears?
+  (lambda (bundle)
+    ;; This would implement logic to detect when
+    ;; an S/I gets masked by normal circuit operation
+    #f))  ; Placeholder
+
+;; Enhanced setup with nd-type initialization
+(define setup-with-nd-types
+  (lambda ()
+    (setup)  ; Call original setup
+    (initialize-tf1-with-nd-types)
+    (display "Enhanced setup with nd-types complete")
+    (newline)))

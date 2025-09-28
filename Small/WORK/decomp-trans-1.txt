@@ -1,0 +1,58 @@
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;;;;;;;;;;;    decomp-trans-1.txt    5 Sept 2016 @ 11:18AM    ;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+
+(define translate
+  (lambda (slot)
+  ; receives a list of named-sublists of labelled-functions
+  ; translates the numeric values into S/Is
+  ; returns list of named-sublists of S/I-labelled S/Is
+    (get-named-sublist-1 slot '())))
+
+
+(define get-named-sublist-1
+  (lambda (slot WORK)
+    (cond ((null? slot) WORK)
+          ; receives a list of named sublists of labelled-functions (numbers)
+          ; selects a named sublist and keeps copy of name
+          ; passes down the selected sublist of labelled-functions (numbers)
+          ; receives back up a sublist of translated labelled-functions (S/Is)
+          ; reattaches the name and conses the named sublist to WORK
+          ; returns a list of named-sublists of translated labelled-functions (S/Is)
+          (else
+            (let* ((name (caar slot))
+                   (sublist (cadar slot)))
+              (get-named-sublist-1 (cdr slot)
+                 (cons (list name (get-labelled-function-1 sublist '())) WORK)))))))
+
+
+(define get-labelled-function-1
+  (lambda (sublist WORK)
+    (cond ((null? sublist) (delete-duplicates WORK))
+            ; receives a single sublist of labelled-functions (numbers)
+            ; passes down a single labelled-function (numbers)
+            ; receives back up a sublist of translated labelled-functions
+            ; returns a single sublist of translated labelled-functions (S/Is)
+          (else
+            (let* ((labelled-function (car sublist)))
+              (get-labelled-function-1 (cdr sublist)
+                 (append (decompose-function-1 labelled-function '(1) '()) WORK)))))))
+
+
+(define decompose-function-1
+  (lambda (labelled-function mask WORK)
+    (let ((label (cadr (assoc (car labelled-function) NUM->SI))))
+      (cond ((= (car mask) limit) (delete-duplicates WORK))
+            ; receives a labelled-function (numbers)
+            ; returns a list of translated labelled-functions (S/Is)
+            (else
+              (let* ((function (cadr labelled-function))
+                    (intersect-result (car (intersect function mask))))
+                (if (> intersect-result 0)
+                    (decompose-function-1
+                      labelled-function (list (* 2 (car mask))) 
+                      (cons (list label (cdr (assoc intersect-result NUM->SI))) WORK))
+                    (decompose-function-1
+                      labelled-function (list (* 2 (car mask))) WORK))))))))
+
+;-----------------------------------------------------------------------------------------

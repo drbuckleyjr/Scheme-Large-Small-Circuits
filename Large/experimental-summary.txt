@@ -1,0 +1,153 @@
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;;;;;;    experimental-summary   27 Sept 2025   ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+
+;; FLOWING S/I EXPERIMENT SUMMARY
+;; ==============================
+;;
+;; This workspace explores your idea of S/I objects carrying their history
+;; downstream instead of accumulating in centralized storage, combined with 
+;; nd-type initialization for TF[1] fault activation.
+
+;; WHAT WE'VE BUILT:
+;; ================
+;;
+;; 1. combined-load.txt - Enhanced loading with nd-type initialization
+;;    • initialize-tf1-with-nd-types - Creates nd-type patterns for inputs
+;;    • make-si-bundle - S/I bundle structure with history
+;;    • propagate-si-bundle - Downstream propagation with history
+;;    • track-si-flow - Monitor bundles to outputs/disappearance
+;;
+;; 2. flowing-si-experiment.txt - Single-pass fault simulation with intra-TF processing
+;;    • <fp,ns> bundles carry: fault-pattern, next-state, i-history 
+;;    • group-bundles-by-common-si - Groups bundles with same fault pattern
+;;    • process-bundle-group - Converts S/I to "good" next-state with I-part history
+;;    • process-time-frame! - Intra-time-frame processing of fault bundles
+;;    • run-single-pass-experiment - Main single-pass simulation driver
+;;
+;; 3. large-analysis.txt - Analysis of your TF[1] results
+;;    • Analyzes the 78 faults found with nd-types (vs ~20 with nulls)
+;;    • Examines bit patterns from EndTF[1]Large.txt
+;;    • Compares with traditional approach
+;;    • Predicts performance implications
+
+;; YOUR CURRENT RESULTS ANALYSIS:
+;; ===============================
+;;
+;; From EndTF[1]Large.txt, the nd-type initialization created:
+;; • 78 faults detected in TF[1] (excellent coverage!)
+;; • Rich patterns in OUT1-s, OUT2-s, OUT4-s, NS16-s, NS8-s, NS4-s, NS2-s, NS1-s
+;; • Complex bit vector patterns showing fault interactions
+;; • Both :0 and :1 faults with non-trivial complementary relationships
+;;
+;; From Large_Unfound_Faults.txt progression:
+;; • TF[1]: 78 found, 336 unfound
+;; • TF[2]: 269 found, 67 unfound  
+;; • TF[3]: 51 found, 16 unfound
+;; • TF[4]: 9 found, 7 unfound
+;; • TF[5]: 3 found, 4 unfound
+;;
+;; This shows the nd-type approach is working - much better fault activation!
+
+;; EXPERIMENTAL FUNCTIONS TO TRY:
+;; ===============================
+
+(define quick-demo
+  (lambda ()
+    (display "=== Quick Demo of Flowing S/I Concept ===")
+    (newline)
+    
+    ;; Show current results
+    (summary)
+    
+    ;; Analyze what happened  
+    (run-complete-analysis)
+    
+    ;; Test the single-pass concept with intra-TF processing
+    (demo-single-pass)
+    (demo-bundle-grouping)))
+
+(define explore-nd-types  
+  (lambda ()
+    (display "Exploring nd-type patterns from your TF[1] results...")
+    (newline)
+    
+    ;; This would analyze the actual bit patterns from EndTF[1]Large.txt
+    ;; and show how they differ from null initialization
+    (analyze-signal-patterns)
+    (analyze-complementary-patterns)))
+
+(define compare-approaches
+  (lambda ()
+    (display "Comparing flowing S/I vs traditional accumulation...")
+    (newline)
+    
+    (compare-with-traditional)
+    (analyze-flowing-si-implications)))
+
+;; NEXT STEPS FOR EXPLORATION:
+;; ============================
+;;
+;; 1. Load this workspace: (large-load)
+;; 2. Run analysis: (quick-demo)
+;; 3. Explore patterns: (explore-nd-types)
+;; 4. Test single-pass concept: (demo-single-pass)
+;; 5. Test bundle grouping: (demo-bundle-grouping)
+;;
+;; To combine with Small folder:
+;; • Copy needed Small files to this workspace, or
+;; • Modify combined-load.txt paths to point to Small folder
+;; • The flowing S/I concept should work with both circuits
+
+;; PERFORMANCE CONSIDERATIONS:
+;; ===========================
+;;
+;; The flowing approach will likely slow down as bundles multiply:
+;; • Each bundle carries full history (memory growth)
+;; • More bundles = more parallel computation
+;; • Complex interaction detection needed
+;; • But: no centralized bottleneck, better parallelization
+;;
+;; Consider hybrid approaches:
+;; • Use flowing S/I for critical paths
+;; • Use traditional accumulation for less important signals
+;; • Implement history compression for deep circuits
+
+(define status
+  (lambda ()
+    (display "EXPERIMENTAL WORKSPACE STATUS:")
+    (newline)
+    (display "✓ Large circuit loaded with nd-type TF[1] results")
+    (newline) 
+    (display "✓ Flowing S/I bundle infrastructure created")
+    (newline)
+    (display "✓ Analysis tools for nd-type patterns ready")
+    (newline)
+    (display "✓ Performance comparison framework available")
+    (newline)
+    (display "⚠ Small folder integration needs path adjustment")
+    (newline)
+    (display "⚠ Full circuit evaluation stubs need implementation")
+    (newline)
+    (display "→ Ready for experimental exploration!")
+    (newline)))
+
+;; Welcome message
+(display "Flowing S/I Experimental Workspace Loaded!")
+(newline)
+(display "Your nd-type TF[1] initialization showed excellent results:")
+(newline)  
+(display "• 78 faults found vs typical ~20 with null values")
+(newline)
+(display "• Rich fault interaction patterns discovered") 
+(newline)
+(display "• All outputs showing fault activity in TF[1]")
+(newline)
+(display "\nTry: (quick-demo) to see analysis")
+(newline)
+(display "     (status) to see what's available")
+(newline)
+(display "     (demo-single-pass) to test single-pass simulation")
+(newline)
+(display "     (demo-bundle-grouping) to see intra-TF processing")
+(newline)

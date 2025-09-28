@@ -1,0 +1,22 @@
+setupTF[3].txt
+; setup for TF[3] SMALL for all faults
+
+ps1-s
+(set! ps1-s '(('nin1:1 (3 (15)))
+ ; 'nps2:1----no test for this fault activated only during S3
+ ('s0:1 (3 (3840)))
+ ('ni3:1 (3 (3840)))
+ ('s2i1:0 (3 (3840)))
+ ('s1i3:0 (3 (3840)) (4 (240)))
+ ('ns1:0 (3 (3840)) (4 (240)))))
+
+ps2-s
+(set! ps2-s '(('ni3:1 (4 (240)) (3 (3840)))
+ ; 'nps2:1----no test for this fault activated only during S3
+ ('ns1:0 (3 (3840)) (4 (240)))
+ ('s1i3:0 (3 (3840)) (4 (240)))
+ ('nin1:1 (3 (15)) (4 (240)))
+ ('s2i1:0 (3 (3840)) (4 (240)))
+ ('s0:1 (3 (3840)) (4 (240)))))
+
+; END OF FILE

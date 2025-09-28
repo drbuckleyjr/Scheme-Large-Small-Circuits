@@ -1,0 +1,15 @@
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;;;;;    small-load.txt   14 Jan 2025   9:20PM    ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+
+(define small-load
+  (lambda ()
+    (case-sensitive #f)
+    (load "/Users/delmasbuckleyjr/Scheme/Small/small.txt")
+    (load "/Users/delmasbuckleyjr/Scheme/Small/nwsmlibr.txt")
+    (load "/Users/delmasbuckleyjr/Scheme/Small/nwsmfltr_WIP-1.txt")
+    (load "/Users/delmasbuckleyjr/Scheme/Small/WORK/decomp-map.txt")
+    (load "/Users/delmasbuckleyjr/Scheme/Small/WORK/decomp-trans-1.txt")
+    (load "/Users/delmasbuckleyjr/Scheme/Small/nwrlsm-1.txt")
+    (load "/Users/delmasbuckleyjr/Scheme/Small/nwrlsm-2.txt")
+    (load "/Users/delmasbuckleyjr/Scheme/Small/nwrlsm-3.txt")))

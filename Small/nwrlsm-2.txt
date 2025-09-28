@@ -1,0 +1,312 @@
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;;;;;    nwrlsm-2.txt   2 Sep 2016   7:10PM    ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+
+
+(define *2AND*
+  (lambda (name)
+    (let*
+      ((vec (eval name))
+       (fault:0 (car (vector-ref vec 1)))
+       (fault:1 (cadr (vector-ref vec 1)))
+       (in-1 (vector-ref vec 6))
+       (in-2 (vector-ref vec 7))
+       (slot-1 (eval (cadr (assoc in-1 prop-name-table))))
+       (slot-2 (eval (cadr (assoc in-2 prop-name-table))))
+       (I1=1 (eval (cadr (assoc in-1 enab-name-table))))
+       (I1=0 (invert I1=1))
+       (I2=1 (eval (cadr (assoc in-2 enab-name-table))))
+       (I2=0 (invert I2=1))
+       (*0-set 
+         (cond ((and sw7 (equal? fault:0 fault))
+                *all-ones*)
+               ((and sw7 (equal? fault:1 fault))
+                *all-zeros*)
+               (else
+                 (union I1=0 I2=0))))
+       (*1-set 
+         (cond ((and sw7 (equal? fault:0 fault))
+                *all-zeros*)
+               ((and sw7 (equal? fault:1 fault))
+                *all-ones*)
+               (else
+                 (intersect I1=1 I2=1))))
+       (CORE
+         (lambda (FNC-1 FNC-2 I1-0 I1-1 I2-0 I2-1)
+           (compress
+             (union
+               (intersect I1-0 FNC-1 I2-0 FNC-2)
+               (form-difference
+                 (intersect FNC-1 I2-1)
+                 FNC-2)
+               (form-difference
+                 (intersect I1-1 FNC-2)
+                 FNC-1)
+               (intersect I1-1 I2-1
+                 (union FNC-1 FNC-2))))))
+       (local-slot 
+         (drop-faults
+           (FILTER-2 CORE slot-1 slot-2 I1=0 I1=1 I2=0 I2=1))) 
+       (ilf:0 (assoc fault:0 local-slot))
+       (ilf:1 (assoc fault:1 local-slot))
+       (local-fault:0 (list fault:0 (list (list 0 *1-set))))
+       (local-fault:1 (list fault:1 (list (list 0 *0-set))))
+       (r-slot (remove ilf:0 (remove ilf:1 local-slot)))
+       (newslot
+         (drop-faults
+           (cons local-fault:0 (cons local-fault:1 r-slot))))
+       (prop-func-loc (cadr (assoc name prop-name-table)))
+       (enab-func-loc (cadr (assoc name enab-name-table)))
+       (promise1 (delay (vector prop-func-loc newslot enab-func-loc *1-set)))
+       (stop (if (not sw6) (break #f "*2AND* " name))))
+      ;(break)
+      promise1)))
+
+
+
+(define *2NAND*
+  (lambda (name)
+    (let*
+      ((vec (eval name))
+       (fault:0 (car (vector-ref vec 1)))
+       (fault:1 (cadr (vector-ref vec 1)))
+       (in-1 (vector-ref vec 6))
+       (in-2 (vector-ref vec 7))
+       (slot-1 (eval (cadr (assoc in-1 prop-name-table))))
+       (slot-2 (eval (cadr (assoc in-2 prop-name-table))))
+       (I1=1 (eval (cadr (assoc in-1 enab-name-table))))
+       (I1=0 (invert I1=1))
+       (I2=1 (eval (cadr (assoc in-2 enab-name-table))))
+       (I2=0 (invert I2=1))
+       (*0-set 
+         (cond ((and sw7 (equal? fault:0 fault))
+                *all-ones*)
+               ((and sw7 (equal? fault:1 fault))
+                *all-zeros*)
+               (else
+                 (intersect I1=1 I2=1))))
+       (*1-set 
+         (cond ((and sw7 (equal? fault:0 fault))
+                *all-zeros*)
+               ((and sw7 (equal? fault:1 fault))
+                *all-ones*)
+               (else
+                 (union I1=0 I2=0))))
+       (CORE
+         (lambda (FNC-1 FNC-2 I1-0 I1-1 I2-0 I2-1)
+           (compress
+             (union
+               (intersect I1-0 FNC-1 I2-0 FNC-2)
+               (form-difference
+                 (intersect FNC-1 I2-1)
+                 FNC-2)
+               (form-difference
+                 (intersect I1-1 FNC-2)
+                 FNC-1)
+               (intersect I1-1 I2-1
+                 (union FNC-1 FNC-2))))))
+       (local-slot 
+         (drop-faults
+           (FILTER-2 CORE slot-1 slot-2 I1=0 I1=1 I2=0 I2=1))) 
+       (ilf:0 (assoc fault:0 local-slot))
+       (ilf:1 (assoc fault:1 local-slot))
+       (local-fault:0 (list fault:0 (list (list 0 *1-set))))
+       (local-fault:1 (list fault:1 (list (list 0 *0-set))))
+       (r-slot (remove ilf:0 (remove ilf:1 local-slot)))
+       (newslot
+         (drop-faults
+           (cons local-fault:0 (cons local-fault:1 r-slot))))
+       (prop-func-loc (cadr (assoc name prop-name-table)))
+       (enab-func-loc (cadr (assoc name enab-name-table)))
+       (promise1 (delay (vector prop-func-loc newslot enab-func-loc *1-set)))
+       (stop (if (not sw6) (break #f "*2NAND* " name))))
+      promise1)))
+
+
+
+(define *2OR*
+  (lambda (name)
+    (let*
+      ((vec (eval name))
+       (fault:0 (car (vector-ref vec 1)))
+       (fault:1 (cadr (vector-ref vec 1)))
+       (in-1 (vector-ref vec 6))
+       (in-2 (vector-ref vec 7))
+       (slot-1 (eval (cadr (assoc in-1 prop-name-table))))
+       (slot-2 (eval (cadr (assoc in-2 prop-name-table))))
+       (I1=1 (eval (cadr (assoc in-1 enab-name-table))))
+       (I1=0 (invert I1=1))
+       (I2=1 (eval (cadr (assoc in-2 enab-name-table))))
+       (I2=0 (invert I2=1))
+       (*0-set 
+         (cond ((and sw7 (equal? fault:0 fault))
+                *all-ones*)
+               ((and sw7 (equal? fault:1 fault))
+                *all-zeros*)
+               (else
+                 (intersect I1=0 I2=0))))
+       (*1-set 
+         (cond ((and sw7 (equal? fault:0 fault))
+                *all-zeros*)
+               ((and sw7 (equal? fault:1 fault))
+                *all-ones*)
+               (else
+                 (union I1=1 I2=1))))
+       (CORE 
+         (lambda (FNC-1 FNC-2 I1-0 I1-1 I2-0 I2-1)
+           (compress
+             (union
+               (intersect I1-1 FNC-1 I2-1 FNC-2)
+               (form-difference
+                 (intersect FNC-1 I2-0)
+                 FNC-2)
+               (form-difference
+                 (intersect I1-0 FNC-2)
+                 FNC-1)
+               (intersect I1-0 I2-0
+                 (union FNC-1 FNC-2))))))
+       (local-slot 
+         (drop-faults
+           (FILTER-2 CORE slot-1 slot-2 I1=0 I1=1 I2=0 I2=1))) 
+       (ilf:0 (assoc fault:0 local-slot))
+       (ilf:1 (assoc fault:1 local-slot))
+       (local-fault:0 (list fault:0 (list (list 0 *1-set))))
+       (local-fault:1 (list fault:1 (list (list 0 *0-set))))
+       (r-slot (remove ilf:0 (remove ilf:1 local-slot)))
+       (newslot
+         (drop-faults
+           (cons local-fault:0 (cons local-fault:1 r-slot))))
+       (prop-func-loc (cadr (assoc name prop-name-table)))
+       (enab-func-loc (cadr (assoc name enab-name-table)))
+       (promise1 (delay (vector prop-func-loc newslot enab-func-loc *1-set)))
+       (stop (if (not sw6) (break #f "*2OR* " name))))
+;      (stop (break #f "*2OR*")))
+      promise1)))
+
+
+
+(define *2NOR*
+  (lambda (name)
+    (let*
+      ((vec (eval name))
+       (fault:0 (car (vector-ref vec 1)))
+       (fault:1 (cadr (vector-ref vec 1)))
+       (in-1 (vector-ref vec 6))
+       (in-2 (vector-ref vec 7))
+       (prop-func-loc-1 (cadr (assoc in-1 prop-name-table)))
+       (slot-1 (eval prop-func-loc-1))
+       (prop-func-loc-2 (cadr (assoc in-2 prop-name-table)))
+       (slot-2 (eval prop-func-loc-2))
+       (enab-func-loc-1 (cadr (assoc in-1 enab-name-table)))
+       (I1=1 (eval enab-func-loc-1))
+       (I1=0 (invert I1=1))
+       (enab-func-loc-2 (cadr (assoc in-2 enab-name-table)))
+       (I2=1 (eval enab-func-loc-2))
+       (I2=0 (invert I2=1))
+       (*0-set 
+         (cond ((and sw7 (equal? fault:0 fault))
+                *all-ones*)
+               ((and sw7 (equal? fault:1 fault))
+                *all-zeros*)
+               (else
+                 (union I1=1 I2=1))))
+       (*1-set 
+         (cond ((and sw7 (equal? fault:0 fault))
+                *all-zeros*)
+               ((and sw7 (equal? fault:1 fault))
+                *all-ones*)
+               (else
+                 (intersect I1=0 I2=0))))
+       (CORE 
+         (lambda (FNC-1 FNC-2 I1-0 I1-1 I2-0 I2-1)
+           (compress
+             (union
+               (intersect I1-1 FNC-1 I2-1 FNC-2)
+               (form-difference
+                 (intersect FNC-1 I2-0)
+                 FNC-2)
+               (form-difference
+                 (intersect I1-0 FNC-2)
+                 FNC-1)
+               (intersect I1-0 I2-0
+                 (union FNC-1 FNC-2))))))
+       (local-slot
+         (drop-faults
+           (FILTER-2 CORE slot-1 slot-2 I1=0 I1=1 I2=0 I2=1))) 
+       (ilf:0 (assoc fault:0 local-slot))
+       (ilf:1 (assoc fault:1 local-slot))
+       (local-fault:0 (list fault:0 (list (list 0 *1-set))))
+       (local-fault:1 (list fault:1 (list (list 0 *0-set))))
+       (r-slot (remove ilf:0 (remove ilf:1 local-slot)))
+       (newslot
+         (drop-faults
+           (cons local-fault:0 (cons local-fault:1 r-slot))))
+       (prop-func-loc (cadr (assoc name prop-name-table)))
+       (enab-func-loc (cadr (assoc name enab-name-table)))
+       (promise1 (delay (vector prop-func-loc newslot enab-func-loc *1-set)))
+       (stop (if (not sw6) (break #f "*2NOR* " name))))
+      promise1)))
+
+
+
+(define *2XOR*
+  (lambda (name)
+    (let*
+      ((vec (eval name))
+       (fault:0 (car (vector-ref vec 1)))
+       (fault:1 (cadr (vector-ref vec 1)))
+       (in-1 (vector-ref vec 6))
+       (in-2 (vector-ref vec 7))
+       (prop-func-loc-1 (cadr (assoc in-1 prop-name-table)))
+       (slot-1 (eval prop-func-loc-1))
+       (prop-func-loc-2 (cadr (assoc in-2 prop-name-table)))
+       (slot-2 (eval prop-func-loc-2))
+       (enab-func-loc-1 (cadr (assoc in-1 enab-name-table)))
+       (I1=1 (eval enab-func-loc-1))
+       (I1=0 (invert I1=1))
+       (enab-func-loc-2 (cadr (assoc in-2 enab-name-table)))
+       (I2=1 (eval enab-func-loc-2))
+       (I2=0 (invert I2=1))
+       (*0-set 
+         (cond ((and sw7 (equal? fault:0 fault))
+                *all-ones*)
+               ((and sw7 (equal? fault:1 fault))
+                *all-zeros*)
+               (else
+                 (union
+                   (intersect I1=0 I2=0)
+                   (intersect I1=1 I2=1)))))
+       (*1-set 
+         (cond ((and sw7 (equal? fault:0 fault))
+                *all-zeros*)
+               ((and sw7 (equal? fault:1 fault))
+                *all-ones*)
+               (else
+                 (union
+                   (intersect I1=0 I2=1)
+                   (intersect I1=1 I2=0)))))
+       (CORE 
+         (lambda (FNC-1 FNC-2 I1-0 I1-1 I2-0 I2-1)
+           (compress
+             (union
+               (intersect I1-0 I1-1 I2-0 I2-1) ; used for compiler only
+               (form-difference FNC-1 FNC-2)
+               (form-difference FNC-2 FNC-1)))))
+       (local-slot
+         (drop-faults
+           (FILTER-2 CORE slot-1 slot-2 I1=0 I1=1 I2=0 I2=1))) 
+       (ilf:0 (assoc fault:0 local-slot))
+       (ilf:1 (assoc fault:1 local-slot))
+       (local-fault:0 (list fault:0 (list (list 0 *1-set))))
+       (local-fault:1 (list fault:1 (list (list 0 *0-set))))
+       (r-slot (remove ilf:0 (remove ilf:1 local-slot)))
+       (newslot
+         (drop-faults
+           (cons local-fault:0 (cons local-fault:1 r-slot))))
+       (prop-func-loc (cadr (assoc name prop-name-table)))
+       (enab-func-loc (cadr (assoc name enab-name-table)))
+       (promise1 (delay (vector prop-func-loc newslot enab-func-loc *1-set)))
+       (stop (if (not sw6) (break #f "*2XOR* " name))))
+      promise1)))
+
+

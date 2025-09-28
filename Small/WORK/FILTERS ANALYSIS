@@ -1,0 +1,83 @@
+; fault is s1i3:0, name is s1i3
+
+; this is a portion of the rule for *2AND*
+(let*
+      ((vec (eval name))                                                              
+       (fault:0 (car (vector-ref vec 1)))                                             
+       (fault:1 (cadr (vector-ref vec 1)))                                            
+       (in-1 (vector-ref vec 6))                                                      
+       (in-2 (vector-ref vec 7))                                                      
+       (slot-1 (eval (cadr (assoc in-1 prop-name-table))))                            
+       (slot-2 (eval (cadr (assoc in-2 prop-name-table))))                            
+       (I1=1 (eval (cadr (assoc in-1 enab-name-table))))
+       (I1=0 (invert I1=1))
+       (I2=1 (eval (cadr (assoc in-2 enab-name-table))))
+       (I2=0 (invert I2=1))
+
+(local-slot (drop-faults                                                              
+    (FILTER-2 CORE slot-1 slot-2 I1=0 I1=1 I2=0 I2=1)))
+
+CORE is a 2AND propagation and enablement RULE
+
+(define FILTER-2
+  (lambda (CORE slot-1 slot-2 I1=0 I1=1 I2=0 I2=1)
+    (letrec
+      ((helper-1
+         (lambda (CORE SL1 SL2 I10 I11 I20 I21 WORK-1)
+           (cond ((and (null? SL1) (null? SL2)) WORK-1)
+                 ((and (null? SL1) (not (null? SL2)))
+                  (let* ((F2 (car SL2))
+                         (NM2 (car F2))
+                         (RESULT
+                           (helper-2 CORE '() (cdr F2)
+                                     I10 I11 I20 I21 '())))
+                    (helper-1 CORE '() (cdr SL2) I10 I11 I20 I21
+                              (cons (cons NM2 RESULT) WORK-1))))
+                 ((and (not (null? SL1)) (null? SL2))
+                  (let* ((F1 (car SL1))
+                         (NM1 (car F1))
+                         (RESULT
+                           (helper-2 CORE (cdr F1) '()
+                                     I10 I11 I20 I21 '())))
+                    (helper-1 CORE (cdr SL1) '() I10 I11 I20 I21
+                              (cons (cons NM1 RESULT) WORK-1))))
+                 (else
+                   (let* ((F1 (car SL1))
+                          (NM1 (car F1))
+                          (F2 (assoc NM1 SL2))
+                          (NUSL2 (if F2 (remove F2 SL2) SL2))
+                          (RESULT
+                            (helper-2 CORE (cdr F1) (if F2 (cdr F2) '())
+                                      I10 I11 I20 I21 '())))
+                     (helper-1 CORE (cdr SL1) NUSL2 I10 I11 I20 I21
+                               (cons (cons NM1 RESULT) WORK-1)))))))
+       (helper-2
+         (lambda (CORE ss1 ss2 I10 I11 I20 I21 WORK-2)
+           (cond ((and (null? ss1) (null? ss2)) WORK-2)
+                 ((and (null? ss1) (not (null? ss2)))
+                  (let* ((OBJ2 (car ss2))
+                         (LBL2 (car OBJ2))
+                         (FNC2 (cadr OBJ2))
+                         (func (CORE *all-zeros* FNC2 I10 I11 I20 I21))
+                         (INF (list LBL2 func)))
+                    (helper-2 CORE '() (cdr ss2) I10 I11 I20 I21
+                              (cons INF WORK-2))))
+                 ((and (not (null? ss1)) (null? ss2))
+                  (let* ((OBJ1 (car ss1))
+                         (LBL1 (car OBJ1))
+                         (FNC1 (cadr OBJ1))
+                         (func (CORE FNC1 *all-zeros* I10 I11 I20 I21))
+                         (INF (list LBL1 func)))
+                    (helper-2 CORE (cdr ss1) '() I10 I11 I20 I21                 
+                              (cons INF WORK-2))))
+                 (else
+                   (let* ((OBJ1 (car ss1))
+                          (LBL1 (car OBJ1))
+                          (FNC1 (cadr OBJ1))
+                          (OBJ2 (car ss2))
+                          (FNC2 (cadr OBJ2))
+                          (func (CORE FNC1 FNC2 I10 I11 I20 I21))
+                          (INF (list LBL1 func)))
+                     (helper-2 CORE (cdr ss1) ss2 I10 I11 I20 I21
+                               (cons INF WORK-2))))))))
+      (helper-1 CORE slot-1 slot-2 I1=0 I1=1 I2=0 I2=1 '()))))             (helper-1 CORE '(..(name (..(label(func))..))..) '(..(name (..(label(func))..))..) I1=0 I1=1 I2=0 I2=1 '())

@@ -1,0 +1,115 @@
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;;;;;;    nwrlsm-1.txt   2 Sep 2016   5:52PM    ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+
+
+(define *PI*
+  (lambda (name) 
+    (let*
+      ((vec (eval name))
+       (prop-func-loc (cadr (assoc name prop-name-table)))
+       (enab-func-loc (cadr (assoc name enab-name-table)))
+       (slot (eval prop-func-loc))
+       (fault:0 (car (vector-ref vec 1)))
+       (fault:1 (cadr (vector-ref vec 1)))
+       (*1-set 
+         (cond ((and sw7 (equal? fault:0 fault))
+                *all-zeros*)
+               ((and sw7 (equal? fault:1 fault))
+                *all-ones*)
+               (else
+                 (eval enab-func-loc))))
+       (*0-set 
+         (cond ((and sw7 (equal? fault:0 fault))
+                *all-ones*)
+               ((and sw7 (equal? fault:1 fault))
+                *all-zeros*)
+               (else
+                 (invert *1-set))))
+       (ilf:0 (assoc fault:0 slot))
+       (ilf:1 (assoc fault:1 slot))
+       (local-fault:0 (list fault:0 (list (list 0 *1-set))))
+       (local-fault:1 (list fault:1 (list (list 0 *0-set))))
+       (r-slot (remove ilf:0 (remove ilf:1 slot)))
+       (newslot
+         (drop-faults
+           (cons local-fault:0 (cons local-fault:1 r-slot))))
+       (promise1 (delay (vector prop-func-loc newslot enab-func-loc *1-set)))
+       (stop (if (not sw6) (break #f "*PI* " name))))
+      promise1)))
+      
+
+
+(define *NOT*
+  (lambda (name)
+    (let*
+      ((vec (eval name))
+       (in (vector-ref vec 6))
+       (slot (eval (cadr (assoc in prop-name-table))))
+       (fault:0 (car (vector-ref vec 1)))
+       (fault:1 (cadr (vector-ref vec 1)))
+       (*0-set 
+         (cond ((and sw7 (equal? fault:0 fault))
+                *all-ones*)
+               ((and sw7 (equal? fault:1 fault))
+                *all-zeros*)
+               (else
+                 (eval (cadr (assoc in enab-name-table))))))  ; reversed for inversion
+       (*1-set 
+         (cond ((and sw7 (equal? fault:0 fault))
+                *all-zeros*)
+               ((and sw7 (equal? fault:1 fault))
+                *all-ones*)
+               (else
+                 (invert *0-set))))
+       (ilf:0 (assoc fault:0 slot))
+       (ilf:1 (assoc fault:1 slot))
+       (local-fault:0 (list fault:0 (list (list 0 *1-set))))
+       (local-fault:1 (list fault:1 (list (list 0 *0-set))))
+       (r-slot (remove ilf:0 (remove ilf:1 slot)))
+       (newslot
+         (drop-faults
+           (cons local-fault:0 (cons local-fault:1 r-slot))))
+       (prop-func-loc (cadr (assoc name prop-name-table)))
+       (enab-func-loc (cadr (assoc name enab-name-table)))
+       (promise1 (delay (vector prop-func-loc newslot enab-func-loc *1-set)))
+       (stop (if (not sw6) (break #f "*NOT* " name))))
+      promise1)))
+      
+
+
+(define *1FOL*
+  (lambda (name)
+    (let*
+      ((vec (eval name))
+       (in (vector-ref vec 6))
+       (slot (eval prop-func-loc))
+       (fault:0 (car (vector-ref vec 1)))
+       (fault:1 (cadr (vector-ref vec 1)))
+       (*1-set 
+         (cond ((and sw7 (equal? fault:0 fault))
+                *all-zeros*)
+               ((and sw7 (equal? fault:1 fault))
+                *all-ones*)
+               (else
+                 (eval enab-func-loc))))
+       (*0-set 
+         (cond ((and sw7 (equal? fault:0 fault))
+                *all-ones*)
+               ((and sw7 (equal? fault:1 fault))
+                *all-zeros*)
+               (else
+                 (invert *1-set))))
+       (ilf:0 (assoc fault:0 slot))
+       (ilf:1 (assoc fault:1 slot))
+       (local-fault:0 (list fault:0 (list (list 0 *1-set))))
+       (local-fault:1 (list fault:1 (list (list 0 *0-set))))
+       (r-slot (remove ilf:0 (remove ilf:1 slot)))
+       (newslot
+         (drop-faults
+           (cons local-fault:0 (cons local-fault:1 r-slot))))
+       (prop-func-loc (cadr (assoc name prop-name-table)))
+       (enab-func-loc (cadr (assoc name enab-name-table)))
+       (promise1 (delay (vector prop-func-loc newslot enab-func-loc *1-set)))
+       (stop (if (not sw6) (break #f "*FOL* " name))))
+      promise1)))

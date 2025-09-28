@@ -1,0 +1,46 @@
+EndTF[2].txt
+
+out-s
+(('s2i1:1 (1 (64))) 
+ ('nps2:0 (1 (64))) 
+ ('s2:1 (1 (68)))
+ ('s2:0 (1 (64))) 
+ ('nin1:0 (1 (64))) 
+ ('i1:1 (1 (68)))
+ ('i1:0 (1 (64))) 
+ ('s1i3:1 (2 (64))) 
+ ('i3:1 (1 (64)))
+ ('i3:0 (1 (1024))) 
+ ('ns1:1 (1 (64))) 
+ ('s2i0:0 (1 (64)))
+ ('s2i0:1 (2 (4))) 
+ ('i0:1 (2 (4))) 
+ ('i0:0 (1 (64)))
+ ('s1ni3:0 (1 (64))) 
+ ('s1ni3:1 (2 (4))) 
+ ('ni3:0 (1 (64)))
+ ('s0i1:0 (1 (64))) 
+ ('s0i1:1 (2 (4))) 
+ ('s0:0 (1 (64)))
+ ('ns2:1 (2 (4))) 
+ ('ns2:0 (1 (64))))
+
+ns1-s					decompose,map,fault-pattern
+(('nin1:1 (0 (2048)))	S2.I3->S0.IX.FP3
+ ('nps2:1 (0 (8192)))	S3.I1----no test for this fault activated only during S3
+ ('s0:1 (1 (512)))		S2.I1->S2.IX.FP3
+ ('ni3:1 (1 (512)))		S2.I1->S2.IX.FP3
+ ('s2i1:0 (0 (512)))	S2.I1->S2.IX.FP3
+ ('s1i3:0 (1 (640)))	S2.I1->S2.IX.FP3,S1.I2->S1.IX.FP3
+ ('ns1:0 (0 (640))))	S2.I1->S2.IX.FP3,S1.I2->S1.IX.FP3
+
+ns2-s
+(('ni3:1 (1 (384)))		S2.I0->S1.IX.FP1,S1.I3->S2.IX.FP3
+ ('nps2:1 (0 (4096)))	S3.I0----no test for this fault activated only during S3
+ ('ns1:0 (1 (768)))		S2.I1->S2.IX.FP3,S2.I0->S1.IX.FP3
+ ('s1i3:0 (1 (768)))	S2.I1->S2.IX.FP3,S2.I0->S1.IX.FP3
+ ('nin1:1 (1 (1026)))	S2.I2->S0.IX.FP3,S0.I1->S1.IX.FP1
+ ('s2i1:0 (1 (768)))	S2.I1->S2.IX.FP3,S2.I0->S1.IX.FP1
+ ('s0:1 (1 (8960))))	S3.I1,S2.I1->S2.IX.FP3,S2.I0->S1.IX.FP1
+
+; END OF FILE

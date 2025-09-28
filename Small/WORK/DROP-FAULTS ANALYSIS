@@ -1,0 +1,16 @@
+slot format: (..(name (..(label (func))..))..)
+
+(define DROP-FAULTS
+  (lambda (slot)                                                                slot = '((a:0 ((0 (f0)) (1 (f1)))) (a:1 ((2 (f2)))))
+    (letrec ((helper
+               (lambda (R-slot WORK)                                            R-slot = '((a:0 ((0 (f0)) (1 (f1)))) (a:1 ((2 (f2))))), WORK = '()
+                 (cond ((null? R-slot) WORK)                                    #f
+          ; if name has been previously detected
+                       ((member (caar R-slot) detected-faults)                  (car R-slot) = (a:0 ((0 (f0)) (1 (f1)))), (caar R-slot) = a:0, assume member -> (a:0 . . .)
+          ; skip the name
+                        (helper (cdr R-slot) WORK))                             (cdr R-slot) = ((a:1 ((2 (f2))))), WORK = '()
+          ; otherwise add the name to WORK
+                       (else                                                    assume member -> #f
+                         (helper (cdr R-slot)                                   (cdr R-slot) = ((a:1 ((2 (f2)))))
+                                 (cons (car R-slot) WORK)))))))                 WORK = ((a:0 ((0 (f0)) (1 (f1)))))
+      (helper slot '()))))                                                      (helper '((a:0 ((0 (f0)) (1 (f1)))) (a:1 ((2 (f2))))) '())

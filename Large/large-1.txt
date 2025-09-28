@@ -1,0 +1,2159 @@
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;;;;;;;;;    Large   7 Apr 2019    9:23AM    ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+
+
+(define LARGE '(IN1 IN2 IN4                          ; LEVEL 0
+                  PS1 PS2 PS4 PS8 PS16
+
+                NIN1 NIN2 NIN4                       ; LEVEL 1
+                  NPS1 NPS2 NPS4 NPS8 NPS16
+                  I7
+
+                I0 I1 I2 I3 I4 I5 I6                 ; LEVEL 2
+                  LS0 LS1 LS2 LS3 LS4 LS5 LS6 LS7
+                  NI7 S31
+
+                NI0 NI1 NI2 NI3 NI5 NI6              ; LEVEL 3
+                  S0 S1 S2 S3 S4 S5 S6 S7 S8 S9
+                  S10 S11 S12 S13 S14 S15 S16
+                  S17 S18 S19 S20 S21 S22 S23
+                  S24 S25 S26 S27 S28 S29 S30
+                  B2 B7
+                  C5 C13
+                  E5 E10 E12 E18 E24
+
+                A1 A2 A3 A4 A5 A6 A7 A9              ; LEVEL 4
+                  B1 B3 B4 B5 B6 B8 B9 B10
+                  C2 C3 C4 C6 C8 C14 C15
+                  D1 D2 D3 D5 D6 D7 D9 D10
+                  D11 D12 D13 D14 D15 D27
+                  E1 E2 E3 E4 E6 E7 E8 E9 E11 E13
+                  E14 E15 E16 E17 E19 E20 E21
+                  E22 E23 E25 E26 E27 E28 E29 E30
+                  E31 E32 E33 E34 E35
+                  F1 F2 F3 F4 F5 F6
+
+                A8 A10                               ; LEVEL 5
+                  B11 B12 B13
+                  C1 C7 C16
+                  D17 D19 D20 D21 D22 D23
+                  E36 E37 E39 E40 E41 E42 E43
+                  E44 E45 E46
+                  OUT4 OUT2 OUT1
+
+                A11                                  ; LEVEL 6
+                  B14
+                  C9 C17
+                  D18 D28
+                  E38 E47 E49
+
+                A12                                  ; LEVEL 7
+                  B15
+                  C10
+                  D24
+                  E48
+
+                A13                                  ; LEVEL 8
+                  B16
+                  C11
+                  D25
+                  E50
+
+                NS1 NS8                              ; LEVEL 9
+                  A14
+                  C12
+                  D26
+
+                NS2 NS4 NS16))                       ; LEVEL 10
+ 
+
+
+(define PROP-NAME-TABLE
+  '((A1 A1-S) (A2 A2-S) (A3 A3-S) (A4 A4-S) (A5 A5-S) (A6 A6-S) (A7 A7-S)
+    (A8 A8-S) (A9 A9-S) (A10 A10-S) (A11 A11-S) (A12 A12-S) (A13 A12-S) (A14 A14-S)
+    (B1 B1-S) (B2 B2-S) (B3 B3-S) (B4 B4-S) (B5 B5-S) (B6 B6-S) (B7 B7-S)
+    (B8 B8-S) (B9 B9-S) (B10 B10-S) (B11 B11-S) (B12 B12-S) (B13 B13-S) (B14 B14-S)
+    (B15 B15-S) (B16 B16-S)
+    (C1 C1-S) (C2 C2-S) (C3 C3-S) (C4 C4-S) (C5 C5-S) (C6 C6-S) (C7 C7-S)
+    (C8 C8-S) (C9 C9-S) (C10 C10-S) (C11 C11-S) (C12 C12-S) (C13 C13-S) (C14 C14-S)
+    (C15 C15-S) (C16 C16-S) (C17 C17-S)
+    (D1 D1-S) (D2 D2-S) (D3 D3-S)           (D5 D5-S) (D6 D6-S) (D7 D7-S)
+              (D9 D9-S) (D10 D10-S) (D11 D11-S) (D12 D12-S) (D13 D13-S) (D14 D14-S)
+    (D15 D15-S)             (D17 D17-S) (D18 D18-S) (D19 D19-S) (D20 D20-S)
+    (D21 D21-S) (D22 D22-S) (D23 D23-S) (D24 D24-S) (D25 D25-S) (D26 D26-S)
+    (D27 D27-S) (D28 D28-S)
+    (E1 E1-S) (E2 E2-S) (E3 E3-S) (E4 E4-S) (E5 E5-S) (E6 E6-S) (E7 E7-S)
+    (E8 E8-S) (E9 E9-S) (E10 E10-S) (E11 E11-S) (E12 E12-S) (E13 E13-S) (E14 E14-S)
+    (E15 E15-S) (E16 E16-S) (E17 E17-S) (E18 E18-S) (E19 E19-S) (E20 E20-S)
+    (E21 E21-S) (E22 E22-S) (E23 E23-S) (E24 E24-S) (E25 E25-S) (E26 E26-S)
+    (E27 E27-S) (E28 E28-S) (E29 E29-S) (E30 E30-S) (E31 E31-S) (E32 E32-S)
+    (E33 E33-S) (E34 E34-S) (E35 E35-S) (E36 E36-S) (E37 E37-S) (E38 E38-S)
+    (E39 E39-S) (E40 E40-S) (E41 E41-S) (E42 E42-S) (E43 E43-S) (E44 E44-S)
+    (E45 E45-S) (E46 E46-S) (E47 E47-S) (E48 E48-S) (E49 E49-S) (E50 E50-S)
+    (F1 F1-S) (F2 F2-S) (F3 F3-S) (F4 F4-S) (F5 F5-S) (F6 F6-S)
+    (I0 I0-S) (I1 I1-S) (I2 I2-S) (I3 I3-S) (I4 I4-S) (I5 I5-S) (I6 I6-S) (I7 I7-S)
+    (IN1 IN1-S) (IN2 IN2-S) (IN4 IN4-S)
+    (LS0 LS0-S) (LS1 LS1-S) (LS2 LS2-S) (LS3 LS3-S) (LS4 LS4-S) (LS5 LS5-S)
+    (LS6 LS6-S) (LS7 LS7-S)
+    (NI0 NI0-S) (NI1 NI1-S) (NI2 NI2-S) (NI3 NI3-S) (NI5 NI5-S)
+    (NI6 NI6-S) (NI7 NI7-S)
+    (NIN1 NIN1-S) (NIN2 NIN2-S) (NIN4 NIN4-S)
+    (NPS1 NPS1-S) (NPS2 NPS2-S) (NPS4 NPS4-S) (NPS8 NPS8-S) (NPS16 NPS16-S)
+    (NS1 NS1-S) (NS2 NS2-S) (NS4 NS4-S) (NS8 NS8-S) (NS16 NS16-S)
+    (OUT1 OUT1-S) (OUT2 OUT2-S) (OUT4 OUT4-S)
+    (PS1 PS1-S) (PS2 PS2-S) (PS4 PS4-S) (PS8 PS8-S) (PS16 PS16-S)
+    (S0 S0-S) (S1 S1-S) (S2 S2-S) (S3 S3-S) (S4 S4-S) (S5 S5-S) (S6 S6-S) (S7 S7-S)
+    (S8 S8-S) (S9 S9-S) (S10 S10-S) (S11 S11-S) (S12 S12-S) (S13 S13-S) (S14 S14-S)
+    (S15 S15-S) (S16 S16-S) (S17 S17-S) (S18 S18-S) (S19 S19-S) (S20 S20-S)
+    (S21 S21-S) (S22 S22-S) (S23 S23-S) (S24 S24-S) (S25 S25-S) (S26 S26-S)
+    (S27 S27-S) (S28 S28-S) (S29 S29-S) (S30 S30-S) (S31 S31-S)))
+
+
+
+(define ENAB-NAME-TABLE
+  '((A1 A1-1) (A2 A2-1) (A3 A3-1) (A4 A4-1) (A5 A5-1) (A6 A6-1) (A7 A7-1)
+    (A8 A8-1) (A9 A9-1) (A10 A10-1) (A11 A11-1) (A12 A12-1) (A13 A12-1) (A14 A14-1)
+    (B1 B1-1) (B2 B2-1) (B3 B3-1) (B4 B4-1) (B5 B5-1) (B6 B6-1) (B7 B7-1)
+    (B8 B8-1) (B9 B9-1) (B10 B10-1) (B11 B11-1) (B12 B12-1) (B13 B13-1) (B14 B14-1)
+    (B15 B15-1) (B16 B16-1)
+    (C1 C1-1) (C2 C2-1) (C3 C3-1) (C4 C4-1) (C5 C5-1) (C6 C6-1) (C7 C7-1)
+    (C8 C8-1) (C9 C9-1) (C10 C10-1) (C11 C11-1) (C12 C12-1) (C13 C13-1) (C14 C14-1)
+    (C15 C15-1) (C16 C16-1) (C17 C17-1)
+    (D1 D1-1) (D2 D2-1) (D3 D3-1)           (D5 D5-1) (D6 D6-1) (D7 D7-1)
+              (D9 D9-1) (D10 D10-1) (D11 D11-1) (D12 D12-1) (D13 D13-1) (D14 D14-1)
+    (D15 D15-1)             (D17 D17-1) (D18 D18-1) (D19 D19-1) (D20 D20-1)
+    (D21 D21-1) (D22 D22-1) (D23 D23-1) (D24 D24-1) (D25 D25-1) (D26 D26-1)
+    (D27 D27-1) (D28 D28-1)
+    (E1 E1-1) (E2 E2-1) (E3 E3-1) (E4 E4-1) (E5 E5-1) (E6 E6-1) (E7 E7-1)
+    (E8 E8-1) (E9 E9-1) (E10 E10-1) (E11 E11-1) (E12 E12-1) (E13 E13-1) (E14 E14-1)
+    (E15 E15-1) (E16 E16-1) (E17 E17-1) (E18 E18-1) (E19 E19-1) (E20 E20-1)
+    (E21 E21-1) (E22 E22-1) (E23 E23-1) (E24 E24-1) (E25 E25-1) (E26 E26-1)
+    (E27 E27-1) (E28 E28-1) (E29 E29-1) (E30 E30-1) (E31 E31-1) (E32 E32-1)
+    (E33 E33-1) (E34 E34-1) (E35 E35-1) (E36 E36-1) (E37 E37-1) (E38 E38-1)
+    (E39 E39-1) (E40 E40-1) (E41 E41-1) (E42 E42-1) (E43 E43-1) (E44 E44-1)
+    (E45 E45-1) (E46 E46-1) (E47 E47-1) (E48 E48-1) (E49 E49-1) (E50 E50-1)
+    (F1 F1-1) (F2 F2-1) (F3 F3-1) (F4 F4-1) (F5 F5-1) (F6 F6-1)
+    (I0 I0-1) (I1 I1-1) (I2 I2-1) (I3 I3-1) (I4 I4-1) (I5 I5-1) (I6 I6-1) (I7 I7-1)
+    (IN1 IN1-1) (IN2 IN2-1) (IN4 IN4-1)
+    (LS0 LS0-1) (LS1 LS1-1) (LS2 LS2-1) (LS3 LS3-1) (LS4 LS4-1) (LS5 LS5-1)
+    (LS6 LS6-1) (LS7 LS7-1)
+    (NI0 NI0-1) (NI1 NI1-1) (NI2 NI2-1) (NI3 NI3-1) (NI5 NI5-1)
+    (NI6 NI6-1) (NI7 NI7-1)
+    (NIN1 NIN1-1) (NIN2 NIN2-1) (NIN4 NIN4-1)
+    (NPS1 NPS1-1) (NPS2 NPS2-1) (NPS4 NPS4-1) (NPS8 NPS8-1) (NPS16 NPS16-1)
+    (NS1 NS1-1) (NS2 NS2-1) (NS4 NS4-1) (NS8 NS8-1) (NS16 NS16-1)
+    (OUT1 OUT1-1) (OUT2 OUT2-1) (OUT4 OUT4-1)
+    (PS1 PS1-1) (PS2 PS2-1) (PS4 PS4-1) (PS8 PS8-1) (PS16 PS16-1)
+    (S0 S0-1) (S1 S1-1) (S2 S2-1) (S3 S3-1) (S4 S4-1) (S5 S5-1) (S6 S6-1) (S7 S7-1)
+    (S8 S8-1) (S9 S9-1) (S10 S10-1) (S11 S11-1) (S12 S12-1) (S13 S13-1) (S14 S14-1)
+    (S15 S15-1) (S16 S16-1) (S17 S17-1) (S18 S18-1) (S19 S19-1) (S20 S20-1)
+    (S21 S21-1) (S22 S22-1) (S23 S23-1) (S24 S24-1) (S25 S25-1) (S26 S26-1)
+    (S27 S27-1) (S28 S28-1) (S29 S29-1) (S30 S30-1) (S31 S31-1)))
+
+
+
+(define IGNORE-FAULTS ; all faults inactive 
+  '(in1:0 in1:1 in2:0 in2:1 in4:0 in4:1                              ; 0 
+    ps1:0 ps1:1 ps2:0 ps2:1 ps4:0 ps4:1 ps8:0 ps8:1 ps16:0 ps16:1
+  
+    nin1:0 nin1:1 nin2:0 nin2:1 nin4:0 nin4:1                        ; 1 
+    nps1:0 nps1:1 nps2:0 nps2:1 nps4:0 nps4:1 
+    nps8:0 nps8:1 nps16:0 nps16:1 i7:0 i7:1
+    
+    i0:0 i0:1 i1:0 i1:1 i2:0 i2:1 i3:0 i3:1 i4:0 i4:1                ; 2 
+    i5:0 i5:1 i6:0 i6:1 ls0:0 ls0:1 ls1:0 ls1:1 ls2:0 ls2:1
+    ls3:0 ls3:1 ls4:0 ls4:1 ls5:0 ls5:1 ls6:0 ls6:1 ls7:0 ls7:1 
+    ni7:0 ni7:1 s31:0 s31:1
+    
+    ni0:0 ni0:1 ni1:0 ni1:1 ni2:0 ni2:1 ni3:0 ni3:1 ni5:0 ni5:1      ; 3
+    ni6:0 ni6:1 s0:0 s0:1 s1:0 s1:1 s2:0 s2:1 s3:0 s3:1 s4:0 s4:1
+    s5:0 s5:1 s6:0 s6:1 s7:0 s7:1 s8:0 s8:1 s9:0 s9:1 s10:0 s10:1
+    s11:0 s11:1 s12:0 s12:1 s13:0 s13:1 s14:0 s14:1 s15:0 s15:1
+    s16:0 s16:1 s17:0 s17:1 s18:0 s18:1 s19:0 s19:1 s20:0 s20:1
+    s21:0 s21:1 s22:0 s22:1 s23:0 s23:1 s24:0 s24:1 s25:0 s25:1
+    s26:0 s26:1 s27:0 s27:1 s28:0 s28:1 s29:0 s29:1 s30:0 s30:1
+    b2:0 b2:1 b7:0 b7:1 c5:0 c5:1 c13:0 c13:1 e5:0 e5:1
+    e10:0 e10:1 e12:0 e12:1 e18:0 e18:1 e24:0 e24:1
+     
+    a1:0 a1:1 a2:0 a2:1 a3:0 a3:1 a4:0 a4:1 a5:0 a5:1 a6:0 a6:1      ; 4
+    a7:0 a7:1 a9:0 a9:1 b1:0 b1:1 b3:0 b3:1 b4:0 b4:1 b5:0 b5:1
+    b6:0 b6:1 b8:0 b8:1 b9:0 b9:1 b10:0 b10:1 c2:0 c2:1 c3:0 c3:1
+    c4:0 c4:1 c6:0 c6:1 c8:0 c8:1 c14:0 c14:1 c15:0 c15:1 d1:0 d1:1
+    d2:0 d2:1 d3:0 d3:1 d5:0 d5:1 d6:0 d6:1 d7:0 d7:1 d9:0 d9:1
+    d10:0 d10:1 d11:0 d11:1 d12:0 d12:1 d13:0 d13:1 d14:0 d14:1
+    d15:0 d15:1 d27:0 d27:1 e1:0 e1:1 e2:0 e2:1 e3:0 e3:1 e4:0 e4:1
+    e6:0 e6:1 e7:0 e7:1 e8:0 e8:1 e9:0 e9:1 e11:0 e11:1 e13:0 e13:1
+    e14:0 e14:1 e15:0 e15:1 e16:0 e16:1 e17:0 e17:1 e19:0 e19:1
+    e20:0 e20:1 e21:0 e21:1 e22:0 e22:1 e23:0 e23:1 e25:0 e25:1
+    e26:0 e26:1 e27:0 e27:1 e28:0 e28:1 e29:0 e29:1 e30:0 e30:1
+    e31:0 e31:1 e32:0 e32:1 e33:0 e33:1 e34:0 e34:1 e35:0 e35:1
+    f1:0 f1:1 f2:0 f2:1 f3:0 f3:1 f4:0 f4:1 f5:0 f5:1 f6:0 f6:1 
+ 
+    a8:0 a8:1 a10:0 a10:1 b11:0 b11:1 b12:0 b12:1 b13:0 b13:1        ; 5
+    c1:0 c1:1 c7:0 c7:1 c16:0 c16:1 d17:0 d17:1 d19:0 d19:1
+    d20:0 d20:1 d21:0 d21:1 d22:0 d22:1 d23:0 d23:1 e36:0 e36:1
+    e37:0 e37:1 e39:0 e39:1 e40:0 e40:1 e41:0 e41:1 e42:0 e42:1
+    e43:0 e43:1 e44:0 e44:1 e45:0 e45:1 e46:0 e46:1 out4:0 out4:1
+    out2:0 out2:1 out1:0 out1:1 
+ 
+    a11:0 a11:1 b14:0 b14:1 c9:0 c9:1 c17:0 c17:1 d18:0 d18:1        ; 6
+    d28:0 d28:1 e38:0 e38:1 e47:0 e47:1 e49:0 e49:1 
+ 
+    a12:0 a12:1 b15:0 b15:1 c10:0 c10:1 d24:0 d24:1 e48:0 e48:1      ; 7 
+ 
+    a13:0 a13:1 b16:0 b16:1 c11:0 c11:1 d25:0 d25:1 e50:0 e50:1      ; 8 
+ 
+    ns1:0 ns1:1 ns8:0 ns8:1 a14:0 a14:1 c12:0 c12:1 d26:0 d26:1      ; 9 
+ 
+    ns2:0 ns2:1 ns4:0 ns4:1 ns16:0 ns16:1))                          ;10
+
+
+
+(define IGNORE-FAULTS-2-10 ; levels 2-10 faults active 
+  '(in1:0 in1:1 in2:0 in2:1 in4:0 in4:1                              ; 0 
+    ps1:0 ps1:1 ps2:0 ps2:1 ps4:0 ps4:1 ps8:0 ps8:1 ps16:0 ps16:1
+   
+    nin1:0 nin1:1 nin2:0 nin2:1 nin4:0 nin4:1                        ; 1 
+    nps1:0 nps1:1 nps2:0 nps2:1 nps4:0 nps4:1 
+    nps8:0 nps8:1 nps16:0 nps16:1 i7:0 i7:1    ))
+    
+;   i0:0 i0:1 i1:0 i1:1 i2:0 i2:1 i3:0 i3:1 i4:0 i4:1                ; 2 
+;   i5:0 i5:1 i6:0 i6:1 ls0:0 ls0:1 ls1:0 ls1:1 ls2:0 ls2:1
+;   ls3:0 ls3:1 ls4:0 ls4:1 ls5:0 ls5:1 ls6:0 ls6:1 ls7:0 ls7:1 
+;   ni7:0 ni7:1 s31:0 s31:1
+    
+;   ni0:0 ni0:1 ni1:0 ni1:1 ni2:0 ni2:1 ni3:0 ni3:1 ni5:0 ni5:1      ; 3
+;   ni6:0 ni6:1 s0:0 s0:1 s1:0 s1:1 s2:0 s2:1 s3:0 s3:1 s4:0 s4:1
+;   s5:0 s5:1 s6:0 s6:1 s7:0 s7:1 s8:0 s8:1 s9:0 s9:1 s10:0 s10:1
+;   s11:0 s11:1 s12:0 s12:1 s13:0 s13:1 s14:0 s14:1 s15:0 s15:1
+;   s16:0 s16:1 s17:0 s17:1 s18:0 s18:1 s19:0 s19:1 s20:0 s20:1
+;   s21:0 s21:1 s22:0 s22:1 s23:0 s23:1 s24:0 s24:1 s25:0 s25:1
+;   s26:0 s26:1 s27:0 s27:1 s28:0 s28:1 s29:0 s29:1 s30:0 s30:1
+;   b2:0 b2:1 b7:0 b7:1 c5:0 c5:1 c13:0 c13:1 e5:0 e5:1
+;   e10:0 e10:1 e12:0 e12:1 e18:0 e18:1 e24:0 e24:1
+     
+;   a1:0 a1:1 a2:0 a2:1 a3:0 a3:1 a4:0 a4:1 a5:0 a5:1 a6:0 a6:1      ; 4
+;   a7:0 a7:1 a9:0 a9:1 b1:0 b1:1 b3:0 b3:1 b4:0 b4:1 b5:0 b5:1
+;   b6:0 b6:1 b8:0 b8:1 b9:0 b9:1 b10:0 b10:1 c2:0 c2:1 c3:0 c3:1
+;   c4:0 c4:1 c6:0 c6:1 c8:0 c8:1 c14:0 c14:1 c15:0 c15:1 d1:0 d1:1
+;   d2:0 d2:1 d3:0 d3:1 d5:0 d5:1 d6:0 d6:1 d7:0 d7:1 d9:0 d9:1
+;   d10:0 d10:1 d11:0 d11:1 d12:0 d12:1 d13:0 d13:1 d14:0 d14:1
+;   d15:0 d15:1 d27:0 d27:1 e1:0 e1:1 e2:0 e2:1 e3:0 e3:1 e4:0 e4:1
+;   e6:0 e6:1 e7:0 e7:1 e8:0 e8:1 e9:0 e9:1 e11:0 e11:1 e13:0 e13:1
+;   e14:0 e14:1 e15:0 e15:1 e16:0 e16:1 e17:0 e17:1 e19:0 e19:1
+;   e20:0 e20:1 e21:0 e21:1 e22:0 e22:1 e23:0 e23:1 e25:0 e25:1
+;   e26:0 e26:1 e27:0 e27:1 e28:0 e28:1 e29:0 e29:1 e30:0 e30:1
+;   e31:0 e31:1 e32:0 e32:1 e33:0 e33:1 e34:0 e34:1 e35:0 e35:1
+;   f1:0 f1:1 f2:0 f2:1 f3:0 f3:1 f4:0 f4:1 f5:0 f5:1 f6:0 f6:1 
+ 
+;   a8:0 a8:1 a10:0 a10:1 b11:0 b11:1 b12:0 b12:1 b13:0 b13:1        ; 5
+;   c1:0 c1:1 c7:0 c7:1 c16:0 c16:1 d17:0 d17:1 d19:0 d19:1
+;   d20:0 d20:1 d21:0 d21:1 d22:0 d22:1 d23:0 d23:1 e36:0 e36:1
+;   e37:0 e37:1 e39:0 e39:1 e40:0 e40:1 e41:0 e41:1 e42:0 e42:1
+;   e43:0 e43:1 e44:0 e44:1 e45:0 e45:1 e46:0 e46:1 out4:0 out4:1
+;   out2:0 out2:1 out1:0 out1:1 
+ 
+;   a11:0 a11:1 b14:0 b14:1 c9:0 c9:1 c17:0 c17:1 d18:0 d18:1        ; 6
+;   d28:0 d28:1 e38:0 e38:1 e47:0 e47:1 e49:0 e49:1 
+ 
+;   a12:0 a12:1 b15:0 b15:1 c10:0 c10:1 d24:0 d24:1 e48:0 e48:1      ; 7 
+ 
+;   a13:0 a13:1 b16:0 b16:1 c11:0 c11:1 d25:0 d25:1 e50:0 e50:1      ; 8 
+ 
+;   ns1:0 ns1:1 ns8:0 ns8:1 a14:0 a14:1 c12:0 c12:1 d26:0 d26:1      ; 9 
+ 
+;   ns2:0 ns2:1 ns4:0 ns4:1 ns16:0 ns16:1)) */                       ;10
+
+
+
+(define IGNORE-FAULTS-7-10 ; levels 7-10 faults active
+  '(in1:0 in1:1 in2:0 in2:1 in4:0 in4:1                              ; 0 
+    ps1:0 ps1:1 ps2:0 ps2:1 ps4:0 ps4:1 ps8:0 ps8:1 ps16:0 ps16:1
+  
+    nin1:0 nin1:1 nin2:0 nin2:1 nin4:0 nin4:1                        ; 1 
+    nps1:0 nps1:1 nps2:0 nps2:1 nps4:0 nps4:1 
+    nps8:0 nps8:1 nps16:0 nps16:1 i7:0 i7:1
+    
+    i0:0 i0:1 i1:0 i1:1 i2:0 i2:1 i3:0 i3:1 i4:0 i4:1                ; 2 
+    i5:0 i5:1 i6:0 i6:1 ls0:0 ls0:1 ls1:0 ls1:1 ls2:0 ls2:1
+    ls3:0 ls3:1 ls4:0 ls4:1 ls5:0 ls5:1 ls6:0 ls6:1 ls7:0 ls7:1 
+    ni7:0 ni7:1 s31:0 s31:1
+    
+    ni0:0 ni0:1 ni1:0 ni1:1 ni2:0 ni2:1 ni3:0 ni3:1 ni5:0 ni5:1      ; 3
+    ni6:0 ni6:1 s0:0 s0:1 s1:0 s1:1 s2:0 s2:1 s3:0 s3:1 s4:0 s4:1
+    s5:0 s5:1 s6:0 s6:1 s7:0 s7:1 s8:0 s8:1 s9:0 s9:1 s10:0 s10:1
+    s11:0 s11:1 s12:0 s12:1 s13:0 s13:1 s14:0 s14:1 s15:0 s15:1
+    s16:0 s16:1 s17:0 s17:1 s18:0 s18:1 s19:0 s19:1 s20:0 s20:1
+    s21:0 s21:1 s22:0 s22:1 s23:0 s23:1 s24:0 s24:1 s25:0 s25:1
+    s26:0 s26:1 s27:0 s27:1 s28:0 s28:1 s29:0 s29:1 s30:0 s30:1
+    b2:0 b2:1 b7:0 b7:1 c5:0 c5:1 c13:0 c13:1 e5:0 e5:1
+    e10:0 e10:1 e12:0 e12:1 e18:0 e18:1 e24:0 e24:1
+     
+    a1:0 a1:1 a2:0 a2:1 a3:0 a3:1 a4:0 a4:1 a5:0 a5:1 a6:0 a6:1      ; 4
+    a7:0 a7:1 a9:0 a9:1 b1:0 b1:1 b3:0 b3:1 b4:0 b4:1 b5:0 b5:1
+    b6:0 b6:1 b8:0 b8:1 b9:0 b9:1 b10:0 b10:1 c2:0 c2:1 c3:0 c3:1
+    c4:0 c4:1 c6:0 c6:1 c8:0 c8:1 c14:0 c14:1 c15:0 c15:1 d1:0 d1:1
+    d2:0 d2:1 d3:0 d3:1 d5:0 d5:1 d6:0 d6:1 d7:0 d7:1 d9:0 d9:1
+    d10:0 d10:1 d11:0 d11:1 d12:0 d12:1 d13:0 d13:1 d14:0 d14:1
+    d15:0 d15:1 d27:0 d27:1 e1:0 e1:1 e2:0 e2:1 e3:0 e3:1 e4:0 e4:1
+    e6:0 e6:1 e7:0 e7:1 e8:0 e8:1 e9:0 e9:1 e11:0 e11:1 e13:0 e13:1
+    e14:0 e14:1 e15:0 e15:1 e16:0 e16:1 e17:0 e17:1 e19:0 e19:1
+    e20:0 e20:1 e21:0 e21:1 e22:0 e22:1 e23:0 e23:1 e25:0 e25:1
+    e26:0 e26:1 e27:0 e27:1 e28:0 e28:1 e29:0 e29:1 e30:0 e30:1
+    e31:0 e31:1 e32:0 e32:1 e33:0 e33:1 e34:0 e34:1 e35:0 e35:1
+    f1:0 f1:1 f2:0 f2:1 f3:0 f3:1 f4:0 f4:1 f5:0 f5:1 f6:0 f6:1 
+ 
+    a8:0 a8:1 a10:0 a10:1 b11:0 b11:1 b12:0 b12:1 b13:0 b13:1        ; 5
+    c1:0 c1:1 c7:0 c7:1 c16:0 c16:1 d17:0 d17:1 d19:0 d19:1
+    d20:0 d20:1 d21:0 d21:1 d22:0 d22:1 d23:0 d23:1 e36:0 e36:1
+    e37:0 e37:1 e39:0 e39:1 e40:0 e40:1 e41:0 e41:1 e42:0 e42:1
+    e43:0 e43:1 e44:0 e44:1 e45:0 e45:1 e46:0 e46:1 out4:0 out4:1
+    out2:0 out2:1 out1:0 out1:1 
+ 
+    a11:0 a11:1 b14:0 b14:1 c9:0 c9:1 c17:0 c17:1 d18:0 d18:1        ; 6
+    d28:0 d28:1 e38:0 e38:1 e47:0 e47:1 e49:0 e49:1  ))
+ 
+;   a12:0 a12:1 b15:0 b15:1 c10:0 c10:1 d24:0 d24:1 e48:0 e48:1      ; 7 
+ 
+;   a13:0 a13:1 b16:0 b16:1 c11:0 c11:1 d25:0 d25:1 e50:0 e50:1      ; 8 
+ 
+;   ns1:0 ns1:1 ns8:0 ns8:1 a14:0 a14:1 c12:0 c12:1 d26:0 d26:1      ; 9 
+ 
+;   ns2:0 ns2:1 ns4:0 ns4:1 ns16:0 ns16:1  ))                        ;10
+
+
+
+(define circuit LARGE)
+
+
+
+(define PO-list '(OUT4 OUT2 OUT1))
+
+
+
+(define last-output 'OUT1)
+
+
+
+(define DETECTED-FAULTS '())
+
+
+
+(define DETECTED-OUTPUTS '())
+
+
+
+;****************************************************
+;**  define the specific gates and primary inputs  **
+;****************************************************
+
+(define A1 '#(4 (A1:0 A1:1) *2AND* () () () S10 I0))
+
+(define A2 '#(4 (A2:0 A2:1) *2AND* () () () S15 I5))
+
+(define A3 '#(4 (A3:0 A3:1) *2AND* () () () S18 NI6))
+
+(define A4 '#(4 (A4:0 A4:1) *3OR* () () () S20 S21 S22))
+
+(define A5 '#(4 (A5:0 A5:1) *2AND* () () () S24 NI7))
+
+(define A6 '#(4 (A6:0 A6:1) *2OR* () () () S25 S26))
+
+(define A7 '#(4 (A7:0 A7:1) *3OR* () () () S27 S28 S29))
+
+(define A8 '#(5 (A8:0 A8:1) *2OR* () () () A7 S30))
+
+(define A9 '#(4 (A9:0 A9:1) *3AND* () () () S31 NI5 NI2))
+
+(define A10 '#(5 (A10:0 A10:1) *3OR* () () () A1 A2 S16))
+
+(define A11 '#(6 (A11:0 A11:1) *3OR* () () () A10 S17 A3))
+
+(define A12 '#(7 (A12:0 A12:1) *3OR* () () () A11 S19 A4))
+
+(define A13 '#(8 (A13:0 A13:1) *3OR* () () () A12 S23 A5))
+
+(define A14 '#(9 (A14:0 A14:1) *3OR* () () () A13 A6 A8))
+
+(define B1 '#(4 (B1:0 B1:1) *2AND* () () () S3 I2))
+
+(define B2 '#(3 (B2:0 B2:1) *3OR* () () () I5 I3 I2))
+
+(define B3 '#(4 (B3:0 B3:1) *2AND* () () () B2 S7))
+
+(define B4 '#(4 (B4:0 B4:1) *2AND* () () () S10 NI6))
+
+(define B5 '#(4 (B5:0 B5:1) *3OR* () () () S12 S13 S14))
+
+(define B6 '#(4 (B6:0 B6:1) *2AND* () () () S15 NI5))
+
+(define B7 '#(3 (B7:0 B7:1) *2OR* () () () I5 I1))
+
+(define B8 '#(4 (B8:0 B8:1) *2AND* () () () S23 B7))
+
+(define B9 '#(4 (B9:0 B9:1) *2OR* () () () S25 S26))
+
+(define B10 '#(4 (B10:0 B10:1) *3OR* () () () S27 S28 S29))
+
+(define B11 '#(5 (B11:0 B11:1) *2OR* () () () B10 S30))
+
+(define B12 '#(5 (B12:0 B12:1) *3OR* () () () B1 B3 S8))
+
+(define B13 '#(5 (B13:0 B13:1) *3OR* () () () S9 B4 S11))
+
+(define B14 '#(6 (B14:0 B14:1) *3OR* () () () B12 B13 B5))
+
+(define B15 '#(7 (B15:0 B15:1) *3OR* () () () B14 B6 B8))
+
+(define B16 '#(8 (B16:0 B16:1) *3OR* () () () B15 S24 B9))
+
+(define C1 '#(5 (C1:0 C1:1) *3OR* () () () C14 S4 S5))
+
+(define C2 '#(4 (C2:0 C2:1) *3AND* () () () S7 NI5 NI3))
+
+(define C3 '#(4 (C3:0 C3:1) *2AND* () () () S11 I7))
+
+(define C4 '#(4 (C4:0 C4:1) *2AND* () () () S15 NI5))
+
+(define C5 '#(3 (C5:0 C5:1) *2OR* () () () I7 I5))
+
+(define C6 '#(4 (C6:0 C6:1) *2AND* () () () S23 NI5))
+
+(define C7 '#(5 (C7:0 C7:1) *2AND* () () () C2 NI2))
+
+(define C8 '#(4 (C8:0 C8:1) *2AND* () () () S19 C5))
+
+(define C9 '#(6 (C9:0 C9:1) *3OR* () () () C1 S6 C7))
+
+(define C10 '#(7 (C10:0 C10:1) *3OR* () () () C9 C3 B5))
+
+(define C11 '#(8 (C11:0 C11:1) *3OR* () () () C10 C4 C8))
+
+(define C12 '#(9 (C12:0 C12:1) *3OR* () () () C11 A4 C6))
+
+(define C13 '#(3 (C13:0 C13:1) *2OR* () () () I3 I2))
+
+(define C14 '#(4 (C14:0 C14:1) *2AND* () () () C13 S3))
+
+(define C15 '#(4 (C15:0 C15:1) *2AND* () () () S27 I7))
+
+(define C16 '#(5 (C16:0 C16:1) *3OR* () () () C15 S28 S29))
+
+(define C17 '#(6 (C17:0 C17:1) *2OR* () () () C16 S30))
+
+(define D1 '#(4 (D1:0 D1:1) *2AND* () () () S1 I2))
+
+(define D2 '#(4 (D2:0 D2:1) *3AND* () () () S3 NI3 NI2))
+
+(define D3 '#(4 (D3:0 D3:1) *2AND* () () () S5 I0))
+
+;; D4 Does not exist
+
+(define D5 '#(4 (D5:0 D5:1) *2AND* () () () S9 I2))
+
+(define D6 '#(4 (D6:0 D6:1) *2AND* () () () S11 NI7))
+
+(define D7 '#(4 (D7:0 D7:1) *2AND* () () () S13 I0))
+
+;; D8 Does not exist
+
+(define D9 '#(4 (D9:0 D9:1) *2AND* () () () S15 NI5))
+
+(define D10 '#(4 (D10:0 D10:1) *2AND* () () () S17 I2))
+
+(define D11 '#(4 (D11:0 D11:1) *2AND* () () () S19 NI7))
+
+(define D12 '#(4 (D12:0 D12:1) *2AND* () () () S21 I0))
+
+(define D13 '#(4 (D13:0 D13:1) *3AND* () () () S23 NI5 NI1))
+
+(define D14 '#(4 (D14:0 D14:1) *2AND* () () () S25 I2))
+
+(define D15 '#(4 (D15:0 D15:1) *2AND* () () () S29 I0))
+
+;; D16 Does not exist
+
+(define D17 '#(5 (D17:0 D17:1) *3OR* () () () D1 D2 D3))
+
+(define D18 '#(6 (D18:0 D18:1) *3OR* () () () S6 C7 D5))
+
+(define D19 '#(5 (D19:0 D19:1) *3OR* () () () S10 D6 D7))
+
+(define D20 '#(5 (D20:0 D20:1) *3OR* () () () S14 D9 D10))
+
+(define D21 '#(5 (D21:0 D21:1) *3OR* () () () S18 D11 D12))
+
+(define D22 '#(5 (D22:0 D22:1) *3OR* () () () S22 D13 D14))
+
+(define D23 '#(5 (D23:0 D23:1) *3OR* () () () S26 D15 S30))
+
+(define D24 '#(7 (D24:0 D24:1) *3OR* () () () D17 D18 D19))
+
+(define D25 '#(8 (D25:0 D25:1) *3OR* () () () D24 D20 D21))
+
+(define D26 '#(9 (D26:0 D26:1) *3OR* () () () D25 D22 D28))
+
+(define D27 '#(4 (D27:0 D27:1) *2AND* () () () S27 NI7))
+
+(define D28 '#(6 (D28:0 D28:1) *2OR* () () () D23 D27))
+
+(define E1 '#(4 (E1:0 E1:1) *2AND* () () () S0 I1))
+
+(define E2 '#(4 (E2:0 E2:1) *2AND* () () () S1 NI2))
+
+(define E3 '#(4 (E3:0 E3:1) *2AND* () () () S2 I2))
+
+(define E4 '#(4 (E4:0 E4:1) *3AND* () () () S3 NI3 NI2))
+
+(define E5 '#(3 (E5:0 E5:1) *2OR* () () () I5 I4))
+
+(define E6 '#(4 (E6:0 E6:1) *2AND* () () () S5 NI0))
+
+(define E7 '#(4 (E7:0 E7:1) *2AND* () () () S6 I7))
+
+(define E8 '#(4 (E8:0 E8:1) *2AND* () () () S8 I1))
+
+(define E9 '#(4 (E9:0 E9:1) *2AND* () () () S9 NI2))
+
+(define E10 '#(3 (E10:0 E10:1) *3OR* () () () I6 I2 I0))
+
+(define E11 '#(4 (E11:0 E11:1) *2AND* () () () S11 NI7))
+
+(define E12 '#(3 (E12:0 E12:1) *2OR* () () () I6 I3))
+
+(define E13 '#(4 (E13:0 E13:1) *2AND* () () () S13 NI0))
+
+(define E14 '#(4 (E14:0 E14:1) *2AND* () () () S14 I7))
+
+(define E15 '#(4 (E15:0 E15:1) *2AND* () () () S15 NI5))
+
+(define E16 '#(4 (E16:0 E16:1) *2AND* () () () S16 I1))
+
+(define E17 '#(4 (E17:0 E17:1) *2AND* () () () S17 NI2))
+
+(define E18 '#(3 (E18:0 E18:1) *2OR* () () () I6 I2))
+
+(define E19 '#(4 (E19:0 E19:1) *2AND* () () () S19 NI7))
+
+(define E20 '#(4 (E20:0 E20:1) *2AND* () () () S20 E12))
+
+(define E21 '#(4 (E21:0 E21:1) *2AND* () () () S21 NI0))
+
+(define E22 '#(4 (E22:0 E22:1) *2AND* () () () S22 I7))
+
+(define E23 '#(4 (E23:0 E23:1) *2AND* () () () S23 NI5))
+
+(define E24 '#(3 (E24:0 E24:1) *2OR* () () () I7 I1))
+
+(define E25 '#(4 (E25:0 E25:1) *2AND* () () () S25 NI2))
+
+(define E26 '#(4 (E26:0 E26:1) *2AND* () () () S26 I2))
+
+(define E27 '#(4 (E27:0 E27:1) *2AND* () () () S27 NI7))
+
+(define E28 '#(4 (E28:0 E28:1) *2AND* () () () S28 E12))
+
+(define E29 '#(4 (E29:0 E29:1) *2AND* () () () S29 NI0))
+
+(define E30 '#(4 (E30:0 E30:1) *2AND* () () () S30 I7))
+
+(define E31 '#(4 (E31:0 E31:1) *2AND* () () () S4 E5))
+
+(define E32 '#(4 (E32:0 E32:1) *2AND* () () () S10 E10))
+
+(define E33 '#(4 (E33:0 E33:1) *2AND* () () () S12 E12))
+
+(define E34 '#(4 (E34:0 E34:1) *2AND* () () () S18 E18))
+
+(define E35 '#(4 (E35:0 E35:1) *2AND* () () () S24 E24))
+
+(define E36 '#(5 (E36:0 E36:1) *3OR* () () () E1 E2 E3))
+
+(define E37 '#(5 (E37:0 E37:1) *3OR* () () () E4 E31 E6))
+
+(define E38 '#(6 (E38:0 E38:1) *3OR* () () () E7 C7 E8))
+
+(define E39 '#(5 (E39:0 E39:1) *2OR* () () () E9 E32))
+
+(define E40 '#(5 (E40:0 E40:1) *3OR* () () () E11 E33 E13))
+
+(define E41 '#(5 (E41:0 E41:1) *3OR* () () () E14 E15 E16))
+
+(define E42 '#(5 (E42:0 E42:1) *3OR* () () () E17 E34 E19))
+
+(define E43 '#(5 (E43:0 E43:1) *3OR* () () () E20 E30 A9))
+
+(define E44 '#(5 (E44:0 E44:1) *3OR* () () () E21 E22 E23))
+
+(define E45 '#(5 (E45:0 E45:1) *3OR* () () () E35 E25 E26))
+
+(define E46 '#(5 (E46:0 E46:1) *3OR* () () () E27 E28 E29))
+
+(define E47 '#(6 (E47:0 E47:1) *3OR* () () () E36 E37 E44))
+
+(define E48 '#(7 (E48:0 E48:1) *3OR* () () () E45 E46 E38))
+
+(define E49 '#(6 (E49:0 E49:1) *3OR* () () () E39 E40 E41))
+
+(define E50 '#(8 (E50:0 E50:1) *3OR* () () () E47 E48 E49))
+
+(define F1 '#(4 (F1:0 F1:1) *2AND* () () () S12 I5))
+
+(define F2 '#(4 (F2:0 F2:1) *2AND* () () () S27 I4))
+
+(define F3 '#(4 (F3:0 F3:1) *2AND* () () () S15 I0))
+
+(define F4 '#(4 (F4:0 F4:1) *2AND* () () () S27 I2))
+
+(define F5 '#(4 (F5:0 F5:1) *2AND* () () () S0 I7))
+
+(define F6 '#(4 (F6:0 F6:1) *2AND* () () () S27 I1))
+
+(define I0 '#(2 (I0:0 I0:1) *3AND* () () () NIN4 NIN2 NIN1))
+
+(define I1 '#(2 (I1:0 I1:1) *3AND* () () () NIN4 NIN2 IN1))
+
+(define I2 '#(2 (I2:0 I2:1) *3AND* () () () NIN4 IN2 NIN1)) 
+
+(define I3 '#(2 (I3:0 I3:1) *3AND* () () () NIN4 IN2 IN1)) 
+
+(define I4 '#(2 (I4:0 I4:1) *3AND* () () () IN4 NIN2 NIN1)) 
+
+(define I5 '#(2 (I5:0 I5:1) *3AND* () () () IN4 NIN2 IN1)) 
+
+(define I6 '#(2 (I6:0 I6:1) *3AND* () () () IN4 IN2 NIN1))
+
+(define I7 '#(1 (I7:0 I7:1) *3AND* () () () IN4 IN2 IN1))
+
+(define IN1 '#(0 (IN1:0 IN1:1) *PI* () () ()))
+
+(define IN2 '#(0 (IN2:0 IN2:1) *PI* () () ()))
+
+(define IN4 '#(0 (IN4:0 IN4:1) *PI* () () ()))
+
+(define LS0 '#(2 (LS0:0 LS0:1) *3AND* () () () NPS4 NPS2 NPS1))
+
+(define LS1 '#(2 (LS1:0 LS1:1) *3AND* () () () NPS4 NPS2 PS1))
+
+(define LS2 '#(2 (LS2:0 LS2:1) *3AND* () () () NPS4 PS2 NPS1))
+
+(define LS3 '#(2 (LS3:0 LS3:1) *3AND* () () () NPS4 PS2 PS1))
+
+(define LS4 '#(2 (LS4:0 LS4:1) *3AND* () () () PS4 NPS2 NPS1))
+
+(define LS5 '#(2 (LS5:0 LS5:1) *3AND* () () () PS4 NPS2 PS1))
+
+(define LS6 '#(2 (LS6:0 LS6:1) *3AND* () () () PS4 PS2 NPS1))
+
+(define LS7 '#(1 (LS7:0 LS7:1) *3AND* () () () PS4 PS2 PS1))
+
+(define NI0 '#(3 (NI0:0 NI0:1) *NOT* () () () I0))
+
+(define NI1 '#(3 (NI1:0 NI1:1) *NOT* () () () I1))
+
+(define NI2 '#(3 (NI2:0 NI2:1) *NOT* () () () I2)) 
+
+(define NI3 '#(3 (NI3:0 NI3:1) *NOT* () () () I3)) 
+
+(define NI5 '#(3 (NI5:0 NI5:1) *NOT* () () () I5))
+
+(define NI6 '#(3 (NI6:0 NI6:1) *NOT* () () () I6))
+
+(define NI7 '#(2 (NI7:0 NI7:1) *NOT* () () () I7))
+
+(define NIN1 '#(1 (NIN1:0 NIN1:1) *NOT* () () () IN1))
+
+(define NIN2 '#(1 (NIN2:0 NIN2:1) *NOT* () () () IN2)) 
+
+(define NIN4 '#(1 (NIN4:0 NIN4:1) *NOT* () () () IN4)) 
+
+(define NPS1 '#(1 (NPS1:0 NPS1:1) *NOT* () () () PS1)) 
+
+(define NPS2 '#(1 (NPS2:0 NPS2:1) *NOT* () () () PS2)) 
+
+(define NPS4 '#(1 (NPS4:0 NPS4:1) *NOT* () () () PS4)) 
+
+(define NPS8 '#(1 (NPS8:0 NPS8:1) *NOT* () () () PS8)) 
+
+(define NPS16 '#(1 (NPS16:0 NPS16:1) *NOT* () () () PS16))
+
+(define NS1 '#(9 (NS1:0 NS1:1) *3OR* () () () E50 E42 E43))
+
+(define NS2 '#(10 (NS2:0 NS2:1) *3OR* () () () D26 S2 A9))
+
+(define NS4 '#(10 (NS4:0 NS4:1) *3OR* () () () C12 C17 A9))
+
+(define NS8 '#(9 (NS8:0 NS8:1) *3OR* () () () B16 B11 A9))
+
+(define NS16 '#(10 (NS16:0 NS16:1) *2OR* () () () A14 A9))
+
+(define OUT1 '#(5 (OUT1:0 OUT1:1) *2OR* () () () F5 F6))
+
+(define OUT2 '#(5 (OUT2:0 OUT2:1) *2OR* () () () F3 F4))
+
+(define OUT4 '#(5 (OUT4:0 OUT4:1) *2OR* () () () F1 F2))
+
+(define PS1 '#(0 (PS1:0 PS1:1) *PI* () () ()))
+
+(define PS2 '#(0 (PS2:0 PS2:1) *PI* () () ()))
+
+(define PS4 '#(0 (PS4:0 PS4:1) *PI* () () ()))
+
+(define PS8 '#(0 (PS8:0 PS8:1) *PI* () () ()))
+
+(define PS16 '#(0 (PS16:0 PS16:1) *PI* () () ()))
+
+(define S0 '#(3 (S0:0 S0:1) *3AND* () () () NPS16 NPS8 LS0)) 
+
+(define S1 '#(3 (S1:0 S1:1) *3AND* () () () NPS16 NPS8 LS1))
+
+(define S2 '#(3 (S2:0 S2:1) *3AND* () () () NPS16 NPS8 LS2)) 
+
+(define S3 '#(3 (S3:0 S3:1) *3AND* () () () NPS16 NPS8 LS3)) 
+
+(define S4 '#(3 (S4:0 S4:1) *3AND* () () () NPS16 NPS8 LS4)) 
+
+(define S5 '#(3 (S5:0 S5:1) *3AND* () () () NPS16 NPS8 LS5)) 
+
+(define S6 '#(3 (S6:0 S6:1) *3AND* () () () NPS16 NPS8 LS6)) 
+
+(define S7 '#(2 (S7:0 S7:1) *3AND* () () () NPS16 NPS8 LS7)) 
+
+(define S8 '#(3 (S8:0 S8:1) *3AND* () () () NPS16 PS8 LS0)) 
+
+(define S9 '#(3 (S9:0 S9:1) *3AND* () () () NPS16 PS8 LS1))
+
+(define S10 '#(3 (S10:0 S10:1) *3AND* () () () NPS16 PS8 LS2)) 
+
+(define S11 '#(3 (S11:0 S11:1) *3AND* () () () NPS16 PS8 LS3))
+
+(define S12 '#(2 (S12:0 S12:1) *3AND* () () () NPS16 PS8 LS4)) 
+
+(define S13 '#(2 (S13:0 S13:1) *3AND* () () () NPS16 PS8 LS5))
+
+(define S14 '#(2 (S14:0 S14:1) *3AND* () () () NPS16 PS8 LS6)) 
+
+(define S15 '#(2 (S15:0 S15:1) *3AND* () () () NPS16 PS8 LS7))
+
+(define S16 '#(3 (S16:0 S16:1) *3AND* () () () PS16 NPS8 LS0))
+
+(define S17 '#(3 (S17:0 S17:1) *3AND* () () () PS16 NPS8 LS1))
+
+(define S18 '#(3 (S18:0 S18:1) *3AND* () () () PS16 NPS8 LS2))
+
+(define S19 '#(3 (S19:0 S19:1) *3AND* () () () PS16 NPS8 LS3))
+
+(define S20 '#(3 (S20:0 S20:1) *3AND* () () () PS16 NPS8 LS4))
+
+(define S21 '#(3 (S21:0 S21:1) *3AND* () () () PS16 NPS8 LS5))
+
+(define S22 '#(3 (S22:0 S22:1) *3AND* () () () PS16 NPS8 LS6))
+
+(define S23 '#(2 (S23:0 S23:1) *3AND* () () () PS16 NPS8 LS7))
+
+(define S24 '#(3 (S24:0 S24:1) *3AND* () () () PS16 PS8 LS0))
+
+(define S25 '#(3 (S25:0 S25:1) *3AND* () () () PS16 PS8 LS1))
+
+(define S26 '#(3 (S26:0 S26:1) *3AND* () () () PS16 PS8 LS2))
+
+(define S27 '#(3 (S27:0 S27:1) *3AND* () () () PS16 PS8 LS3))
+
+(define S28 '#(3 (S28:0 S28:1) *3AND* () () () PS16 PS8 LS4))
+
+(define S29 '#(3 (S29:0 S29:1) *3AND* () () () PS16 PS8 LS5))
+
+(define S30 '#(3 (S30:0 S30:1) *3AND* () () () PS16 PS8 LS6))
+
+(define S31 '#(2 (S31:0 S31:1) *3AND* () () () PS16 PS8 LS7))
+
+
+
+
+
+ 
+;*************************************************************************
+;**  define some system constants for the specific data structure used  **
+;*************************************************************************
+
+(define *all-ones*  '(#b1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111))
+
+(define *all-zeros*  '(#b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000))
+
+(define largest-plus-one #b10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
+
+(define limit largest-plus-one)
+
+;*********************************************************
+;**  define some system variables for the circuit LARGE **
+;*********************************************************
+
+(define DET-FLTS '())
+
+(define A1-s '())
+
+(define A2-s '())
+
+(define A3-s '())
+
+(define A4-s '())
+
+(define A5-s '())
+
+(define A6-s '())
+
+(define A7-s '())
+
+(define A8-s '())
+
+(define A9-s '())
+
+(define A10-s '())
+
+(define A11-s '())
+
+(define A12-s '())
+
+(define A13-s '())
+
+(define A14-s '())
+
+(define B1-s '())
+
+(define B2-s '())
+
+(define B3-s '())
+
+(define B4-s '())
+
+(define B5-s '())
+
+(define B6-s '())
+
+(define B7-s '())
+
+(define B8-s '())
+
+(define B9-s '())
+
+(define B10-s '())
+
+(define B11-s '())
+
+(define B12-s '())
+
+(define B13-s '())
+
+(define B14-s '())
+
+(define B15-s '())
+
+(define B16-s '())
+
+(define C1-s '())
+
+(define C2-s '())
+
+(define C3-s '())
+
+(define C4-s '())
+
+(define C5-s '())
+
+(define C6-s '())
+
+(define C7-s '())
+
+(define C8-s '())
+
+(define C9-s '())
+
+(define C10-s '())
+
+(define C11-s '())
+
+(define C12-s '())
+
+(define C13-s '())
+
+(define C14-s '())
+
+(define C15-s '())
+
+(define C16-s '())
+
+(define C17-s '())
+
+(define D1-s '())
+
+(define D2-s '())
+
+(define D3-s '())
+
+(define D4-s '())
+
+(define D5-s '())
+
+(define D6-s '())
+
+(define D7-s '())
+
+(define D8-s '())
+
+(define D9-s '())
+
+(define D10-s '())
+
+(define D11-s '())
+
+(define D12-s '())
+
+(define D13-s '())
+
+(define D14-s '())
+
+(define D15-s '())
+
+(define D16-s '())
+
+(define D17-s '())
+
+(define D18-s '())
+
+(define D19-s '())
+
+(define D20-s '())
+
+(define D21-s '())
+
+(define D22-s '())
+
+(define D23-s '())
+
+(define D24-s '())
+
+(define D25-s '())
+
+(define D26-s '())
+
+(define D27-s '())
+
+(define D28-s '())
+
+(define E1-s '())
+
+(define E2-s '())
+
+(define E3-s '())
+
+(define E4-s '())
+
+(define E5-s '())
+
+(define E6-s '())
+
+(define E7-s '())
+
+(define E8-s '())
+
+(define E9-s '())
+
+(define E10-s '())
+
+(define E11-s '())
+
+(define E12-s '())
+
+(define E13-s '())
+
+(define E14-s '())
+
+(define E15-s '())
+
+(define E16-s '())
+
+(define E17-s '())
+
+(define E18-s '())
+
+(define E19-s '())
+
+(define E20-s '())
+
+(define E21-s '())
+
+(define E22-s '())
+
+(define E23-s '())
+
+(define E24-s '())
+
+(define E25-s '())
+
+(define E26-s '())
+
+(define E27-s '())
+
+(define E28-s '())
+
+(define E29-s '())
+
+(define E30-s '())
+
+(define E31-s '())
+
+(define E32-s '())
+
+(define E33-s '())
+
+(define E34-s '())
+
+(define E35-s '())
+
+(define E36-s '())
+
+(define E37-s '())
+
+(define E38-s '())
+
+(define E39-s '())
+
+(define E40-s '())
+
+(define E41-s '())
+
+(define E42-s '())
+
+(define E43-s '())
+
+(define E44-s '())
+
+(define E45-s '())
+
+(define E46-s '())
+
+(define E47-s '())
+
+(define E48-s '())
+
+(define E49-s '())
+
+(define E50-s '())
+
+(define F1-s '())
+
+(define F2-s '())
+
+(define F3-s '())
+
+(define F4-s '())
+
+(define F5-s '())
+
+(define F6-s '())
+
+(define I0-s '())
+
+(define I1-s '())
+
+(define I2-s '()) 
+
+(define I3-s '()) 
+
+(define I4-s '()) 
+
+(define I5-s '()) 
+
+(define I6-s '())
+
+(define I7-s '())
+
+(define IN1-s '())
+
+(define IN2-s '())
+
+(define IN4-s '())
+
+(define LS0-s '())
+
+(define LS1-s '())
+
+(define LS2-s '())
+
+(define LS3-s '())
+
+(define LS4-s '())
+
+(define LS5-s '())
+
+(define LS6-s '())
+
+(define LS7-s '())
+
+(define NI0-s '())
+
+(define NI1-s '())
+
+(define NI2-s '()) 
+
+(define NI3-s '()) 
+
+(define NI5-s '())
+
+(define NI6-s '())
+
+(define NI7-s '())
+
+(define NIN1-s '())
+
+(define NIN2-s '()) 
+
+(define NIN4-s '()) 
+
+(define NPS1-s '()) 
+
+(define NPS2-s '()) 
+
+(define NPS4-s '()) 
+
+(define NPS8-s '()) 
+
+(define NPS16-s '())
+
+(define NS1-s '())
+
+(define NS2-s '())
+
+(define NS4-s '())
+
+(define NS8-s '())
+
+(define NS16-s '())
+
+(define OUT1-s '())
+
+(define OUT2-s '())
+
+(define OUT4-s '())
+
+(define PS1-s '())
+
+(define PS2-s '())
+
+(define PS4-s '())
+
+(define PS8-s '())
+
+(define PS16-s '())
+
+(define S0-s '()) 
+
+(define S1-s '())
+
+(define S2-s '()) 
+
+(define S3-s '()) 
+
+(define S4-s '()) 
+
+(define S5-s '()) 
+
+(define S6-s '()) 
+
+(define S7-s '()) 
+
+(define S8-s '()) 
+
+(define S9-s '())
+
+(define S10-s '()) 
+
+(define S11-s '())
+
+(define S12-s '()) 
+
+(define S13-s '())
+
+(define S14-s '()) 
+
+(define S15-s '())
+
+(define S16-s '())
+
+(define S17-s '())
+
+(define S18-s '())
+
+(define S19-s '())
+
+(define S20-s '())
+
+(define S21-s '())
+
+(define S22-s '())
+
+(define S23-s '())
+
+(define S24-s '())
+
+(define S25-s '())
+
+(define S26-s '())
+
+(define S27-s '())
+
+(define S28-s '())
+
+(define S29-s '())
+
+(define S30-s '())
+
+(define S31-s '())
+
+(define A1-1 '())
+
+(define A2-1 '())
+
+(define A3-1 '())
+
+(define A4-1 '())
+
+(define A5-1 '())
+
+(define A6-1 '())
+
+(define A7-1 '())
+
+(define A8-1 '())
+
+(define A9-1 '())
+
+(define A10-1 '())
+
+(define A11-1 '())
+
+(define A12-1 '())
+
+(define A13-1 '())
+
+(define A14-1 '())
+
+(define B1-1 '())
+
+(define B2-1 '())
+
+(define B3-1 '())
+
+(define B4-1 '())
+
+(define B5-1 '())
+
+(define B6-1 '())
+
+(define B7-1 '())
+
+(define B8-1 '())
+
+(define B9-1 '())
+
+(define B10-1 '())
+
+(define B11-1 '())
+
+(define B12-1 '())
+
+(define B13-1 '())
+
+(define B14-1 '())
+
+(define B15-1 '())
+
+(define B16-1 '())
+
+(define C1-1 '())
+
+(define C2-1 '())
+
+(define C3-1 '())
+
+(define C4-1 '())
+
+(define C5-1 '())
+
+(define C6-1 '())
+
+(define C7-1 '())
+
+(define C8-1 '())
+
+(define C9-1 '())
+
+(define C10-1 '())
+
+(define C11-1 '())
+
+(define C12-1 '())
+
+(define C13-1 '())
+
+(define C14-1 '())
+
+(define C15-1 '())
+
+(define C16-1 '())
+
+(define C17-1 '())
+
+(define D1-1 '())
+
+(define D2-1 '())
+
+(define D3-1 '())
+
+(define D4-1 '())
+
+(define D5-1 '())
+
+(define D6-1 '())
+
+(define D7-1 '())
+
+(define D8-1 '())
+
+(define D9-1 '())
+
+(define D10-1 '())
+
+(define D11-1 '())
+
+(define D12-1 '())
+
+(define D13-1 '())
+
+(define D14-1 '())
+
+(define D15-1 '())
+
+(define D16-1 '())
+
+(define D17-1 '())
+
+(define D18-1 '())
+
+(define D19-1 '())
+
+(define D20-1 '())
+
+(define D21-1 '())
+
+(define D22-1 '())
+
+(define D23-1 '())
+
+(define D24-1 '())
+
+(define D25-1 '())
+
+(define D26-1 '())
+
+(define D27-1 '())
+
+(define D28-1 '())
+
+(define E1-1 '())
+
+(define E2-1 '())
+
+(define E3-1 '())
+
+(define E4-1 '())
+
+(define E5-1 '())
+
+(define E6-1 '())
+
+(define E7-1 '())
+
+(define E8-1 '())
+
+(define E9-1 '())
+
+(define E10-1 '())
+
+(define E11-1 '())
+
+(define E12-1 '())
+
+(define E13-1 '())
+
+(define E14-1 '())
+
+(define E15-1 '())
+
+(define E16-1 '())
+
+(define E17-1 '())
+
+(define E18-1 '())
+
+(define E19-1 '())
+
+(define E20-1 '())
+
+(define E21-1 '())
+
+(define E22-1 '())
+
+(define E23-1 '())
+
+(define E24-1 '())
+
+(define E25-1 '())
+
+(define E26-1 '())
+
+(define E27-1 '())
+
+(define E28-1 '())
+
+(define E29-1 '())
+
+(define E30-1 '())
+
+(define E31-1 '())
+
+(define E32-1 '())
+
+(define E33-1 '())
+
+(define E34-1 '())
+
+(define E35-1 '())
+
+(define E36-1 '())
+
+(define E37-1 '())
+
+(define E38-1 '())
+
+(define E39-1 '())
+
+(define E40-1 '())
+
+(define E41-1 '())
+
+(define E42-1 '())
+
+(define E43-1 '())
+
+(define E44-1 '())
+
+(define E45-1 '())
+
+(define E46-1 '())
+
+(define E47-1 '())
+
+(define E48-1 '())
+
+(define E49-1 '())
+
+(define E50-1 '())
+
+(define F1-1 '())
+
+(define F2-1 '())
+
+(define F3-1 '())
+
+(define F4-1 '())
+
+(define F5-1 '())
+
+(define F6-1 '())
+
+(define I0-1 '())
+
+(define I1-1 '())
+
+(define I2-1 '()) 
+
+(define I3-1 '()) 
+
+(define I4-1 '()) 
+
+(define I5-1 '()) 
+
+(define I6-1 '())
+
+(define I7-1 '())
+
+(define IN1-1 '())
+
+(define IN2-1 '())
+
+(define IN4-1 '())
+
+(define LS0-1 '())
+
+(define LS1-1 '())
+
+(define LS2-1 '())
+
+(define LS3-1 '())
+
+(define LS4-1 '())
+
+(define LS5-1 '())
+
+(define LS6-1 '())
+
+(define LS7-1 '())
+
+(define NI0-1 '())
+
+(define NI1-1 '())
+
+(define NI2-1 '()) 
+
+(define NI3-1 '()) 
+
+(define NI5-1 '())
+
+(define NI6-1 '())
+
+(define NI7-1 '())
+
+(define NIN1-1 '())
+
+(define NIN2-1 '()) 
+
+(define NIN4-1 '()) 
+
+(define NPS1-1 '()) 
+
+(define NPS2-1 '()) 
+
+(define NPS4-1 '()) 
+
+(define NPS8-1 '()) 
+
+(define NPS16-1 '())
+
+(define NS1-1 '())
+
+(define NS2-1 '())
+
+(define NS4-1 '())
+
+(define NS8-1 '())
+
+(define NS16-1 '())
+
+(define OUT1-1 '())
+
+(define OUT2-1 '())
+
+(define OUT4-1 '())
+
+(define PS1-1 '())
+
+(define PS2-1 '())
+
+(define PS4-1 '())
+
+(define PS8-1 '())
+
+(define PS16-1 '())
+
+(define S0-1 '()) 
+
+(define S1-1 '())
+
+(define S2-1 '()) 
+
+(define S3-1 '()) 
+
+(define S4-1 '()) 
+
+(define S5-1 '()) 
+
+(define S6-1 '()) 
+
+(define S7-1 '()) 
+
+(define S8-1 '()) 
+
+(define S9-1 '())
+
+(define S10-1 '()) 
+
+(define S11-1 '())
+
+(define S12-1 '()) 
+
+(define S13-1 '())
+
+(define S14-1 '()) 
+
+(define S15-1 '())
+
+(define S16-1 '())
+
+(define S17-1 '())
+
+(define S18-1 '())
+
+(define S19-1 '())
+
+(define S20-1 '())
+
+(define S21-1 '())
+
+(define S22-1 '())
+
+(define S23-1 '())
+
+(define S24-1 '())
+
+(define S25-1 '())
+
+(define S26-1 '())
+
+(define S27-1 '())
+
+(define S28-1 '())
+
+(define S29-1 '())
+
+(define S30-1 '())
+
+(define S31-1 '())
+
+
+
+
+
+(define save-it
+  (lambda ()
+    (set! det-flts detected-faults)))
+
+
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;  SETUP initializes 1-sets, and displays length of detected-faults.    ;;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+(define setup
+ (lambda ()
+   (set! in1-s '())
+   (set! in1-1
+'(#b1010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010))
+   (set! in2-s '())
+   (set! in2-1
+'(#b1100110011001100110011001100110011001100110011001100110011001100110011001100110011001100110011001100110011001100110011001100110011001100110011001100110011001100110011001100110011001100110011001100110011001100110011001100110011001100110011001100110011001100))
+   (set! in4-s '())
+   (set! in4-1
+'(#b1111000011110000111100001111000011110000111100001111000011110000111100001111000011110000111100001111000011110000111100001111000011110000111100001111000011110000111100001111000011110000111100001111000011110000111100001111000011110000111100001111000011110000))
+   (set! ps1-s '())
+   (set! ps1-1
+'(#b1111111100000000111111110000000011111111000000001111111100000000111111110000000011111111000000001111111100000000111111110000000011111111000000001111111100000000111111110000000011111111000000001111111100000000111111110000000011111111000000001111111100000000))
+   (set! ps2-s '())
+   (set! ps2-1
+'(#b1111111111111111000000000000000011111111111111110000000000000000111111111111111100000000000000001111111111111111000000000000000011111111111111110000000000000000111111111111111100000000000000001111111111111111000000000000000011111111111111110000000000000000))
+   (set! ps4-s '())
+   (set! ps4-1
+'(#b1111111111111111111111111111111100000000000000000000000000000000111111111111111111111111111111110000000000000000000000000000000011111111111111111111111111111111000000000000000000000000000000001111111111111111111111111111111100000000000000000000000000000000))
+   (set! ps8-s '())
+   (set! ps8-1
+'(#b1111111111111111111111111111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000000000000011111111111111111111111111111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000000))
+   (set! ps16-s '())
+   (set! ps16-1
+'(#b1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000))
+   (display "total number of detected-faults is ")
+   (display (length detected-faults))
+   (set! TF-count 0)
+   (newline)))
+
+
+(define displayb
+  (lambda (x)
+    (printf "~256,'0b" x)))
+ 
+;----------------------------------------------------------------------------------------------
+
+(define NS->func
+  '((S31.IX (115339776388732929035197660848497720713218148788040405586178452820382218977280))
+    (S30.IX (450546001518488004043740862689444221536008393703282834321009581329618042880))
+    (S29.IX (1759945318431593765795862744880641490375032787903448571566443677068820480))
+    (S28.IX (6874786400123413147640088847190005821777471827747845982681420613550080))
+    (S27.IX (26854634375482082607969097059335960241318249327140023369849299271680))
+    (S26.IX (104900915529226885187379285388031094692649411434140716288473825280))
+    (S25.IX (409769201286042520263200333546996463643161763414612173001850880))
+    (S24.IX (1600660942523603594778126302917954936106100638338328800788480))
+    (S23.IX (6252581806732826542102055870773261469164455618509096878080))
+    (S22.IX (24424147682550103680086155745208052613923654759801159680))
+    (S21.IX (95406826884961342500336545879718955523139276405473280))
+    (S20.IX (372682917519380244141939632342652170012262798458880))
+    (S19.IX (1455792646560079078679451688838485039110401556480))
+    (S18.IX (5686690025625308901091608159525332184025006080))
+    (S17.IX (22213632912598862894889094373145828843847680))
+    (S16.IX (86772003564839308183160524895100893921280))
+    (S15.IX (338953138925153547590470800371487866880))
+    (S14.IX (1324035698926381045275276563951124480))
+    (S13.IX (5172014448931175958106549077934080))
+    (S12.IX (20203181441137406086353707335680))
+    (S11.IX (78918677504442992524819169280))
+    (S10.IX (308276084001730439550074880))
+    (S9.IX (1204203453131759529492480))
+    (S8.IX (4703919738795935662080))
+    (S7.IX (18374686479671623680))
+    (S6.IX (71776119061217280))
+    (S5.IX (280375465082880))
+    (S4.IX (1095216660480))
+    (S3.IX (4278190080))
+    (S2.IX (16711680))
+    (S1.IX (65280))
+    (S0.IX (255))))
+
+
+(define SI->NS
+  '((S31.I7 S31.IX) (S31.I6 S31.IX) (S31.I5 S0.IX) (S31.I4 S31.IX)
+    (S31.I3 S31.IX) (S31.I2 S0.IX) (S31.I1 S31.IX) (S31.I0 S31.IX)
+    
+    (S30.I7 S31.IX) (S30.I6 S30.IX) (S30.I5 S30.IX) (S30.I4 S30.IX)
+    (S30.I3 S30.IX) (S30.I2 S30.IX) (S30.I1 S30.IX) (S30.I0 S30.IX)
+    
+    (S29.I7 S29.IX) (S29.I6 S29.IX) (S29.I5 S29.IX) (S29.I4 S29.IX)
+    (S29.I3 S29.IX) (S29.I2 S29.IX) (S29.I1 S29.IX) (S29.I0 S30.IX)
+    
+    (S28.I7 S28.IX) (S28.I6 S29.IX) (S28.I5 S28.IX) (S28.I4 S28.IX)
+    (S28.I3 S29.IX) (S28.I2 S28.IX) (S28.I1 S28.IX) (S28.I0 S28.IX)
+    
+    (S27.I7 S28.IX) (S27.I6 S27.IX) (S27.I5 S27.IX) (S27.I4 S27.IX)
+    (S27.I3 S27.IX) (S27.I2 S27.IX) (S27.I1 S27.IX) (S27.I0 S27.IX)
+    
+    (S26.I7 S26.IX) (S26.I6 S26.IX) (S26.I5 S26.IX) (S26.I4 S26.IX)
+    (S26.I3 S26.IX) (S26.I2 S27.IX) (S26.I1 S26.IX) (S26.I0 S26.IX)
+    
+    (S25.I7 S25.IX) (S25.I6 S25.IX) (S25.I5 S25.IX) (S25.I4 S25.IX)
+    (S25.I3 S25.IX) (S25.I2 S26.IX) (S25.I1 S25.IX) (S25.I0 S25.IX)
+    
+    (S24.I7 S9.IX) (S24.I6 S24.IX) (S24.I5 S24.IX) (S24.I4 S24.IX)
+    (S24.I3 S24.IX) (S24.I2 S24.IX) (S24.I1 S25.IX) (S24.I0 S24.IX)
+    
+    (S23.I7 S23.IX) (S23.I6 S23.IX) (S23.I5 S24.IX) (S23.I4 S23.IX)
+    (S23.I3 S23.IX) (S23.I2 S23.IX) (S23.I1 S29.IX) (S23.I0 S23.IX)
+    
+    (S22.I7 S23.IX) (S22.I6 S22.IX) (S22.I5 S22.IX) (S22.I4 S22.IX)
+    (S22.I3 S22.IX) (S22.I2 S22.IX) (S22.I1 S22.IX) (S22.I0 S22.IX)
+    
+    (S21.I7 S21.IX) (S21.I6 S21.IX) (S21.I5 S21.IX) (S21.I4 S21.IX)
+    (S21.I3 S21.IX) (S21.I2 S21.IX) (S21.I1 S21.IX) (S21.I0 S22.IX)
+    
+    (S20.I7 S20.IX) (S20.I6 S21.IX) (S20.I5 S20.IX) (S20.I4 S20.IX)
+    (S20.I3 S21.IX) (S20.I2 S20.IX) (S20.I1 S20.IX) (S20.I0 S20.IX)
+    
+    (S19.I7 S20.IX) (S19.I6 S19.IX) (S19.I5 S23.IX) (S19.I4 S19.IX)
+    (S19.I3 S19.IX) (S19.I2 S19.IX) (S19.I1 S19.IX) (S19.I0 S19.IX)
+    
+    (S18.I7 S18.IX) (S18.I6 S7.IX) (S18.I5 S18.IX) (S18.I4 S18.IX)
+    (S18.I3 S18.IX) (S18.I2 S19.IX) (S18.I1 S18.IX) (S18.I0 S18.IX)
+    
+    (S17.I7 S17.IX) (S17.I6 S17.IX) (S17.I5 S17.IX) (S17.I4 S17.IX)
+    (S17.I3 S17.IX) (S17.I2 S18.IX) (S17.I1 S17.IX) (S17.I0 S17.IX)
+    
+    (S16.I7 S16.IX) (S16.I6 S16.IX) (S16.I5 S16.IX) (S16.I4 S16.IX)
+    (S16.I3 S16.IX) (S16.I2 S16.IX) (S16.I1 S17.IX) (S16.I0 S16.IX)
+    
+    (S15.I7 S15.IX) (S15.I6 S15.IX) (S15.I5 S16.IX) (S15.I4 S15.IX)
+    (S15.I3 S15.IX) (S15.I2 S15.IX) (S15.I1 S15.IX) (S15.I0 S15.IX)
+    
+    (S14.I7 S15.IX) (S14.I6 S14.IX) (S14.I5 S14.IX) (S14.I4 S14.IX)
+    (S14.I3 S14.IX) (S14.I2 S14.IX) (S14.I1 S14.IX) (S14.I0 S14.IX)
+    
+    (S13.I7 S13.IX) (S13.I6 S13.IX) (S13.I5 S13.IX) (S13.I4 S13.IX)
+    (S13.I3 S13.IX) (S13.I2 S13.IX) (S13.I1 S13.IX) (S13.I0 S14.IX)
+    
+    (S12.I7 S12.IX) (S12.I6 S13.IX) (S12.I5 S12.IX) (S12.I4 S12.IX)
+    (S12.I3 S13.IX) (S12.I2 S12.IX) (S12.I1 S12.IX) (S12.I0 S12.IX)
+    
+    (S11.I7 S12.IX) (S11.I6 S11.IX) (S11.I5 S11.IX) (S11.I4 S11.IX)
+    (S11.I3 S11.IX) (S11.I2 S11.IX) (S11.I1 S11.IX) (S11.I0 S11.IX)
+    
+    (S10.I7 S10.IX) (S10.I6 S3.IX) (S10.I5 S10.IX) (S10.I4 S10.IX)
+    (S10.I3 S10.IX) (S10.I2 S11.IX) (S10.I1 S10.IX) (S10.I0 S27.IX)
+    
+    (S9.I7 S9.IX) (S9.I6 S9.IX) (S9.I5 S9.IX) (S9.I4 S9.IX)
+    (S9.I3 S9.IX) (S9.I2 S10.IX) (S9.I1 S9.IX) (S9.I0 S9.IX)
+    
+    (S8.I7 S8.IX) (S8.I6 S8.IX) (S8.I5 S8.IX) (S8.I4 S8.IX)
+    (S8.I3 S8.IX) (S8.I2 S8.IX) (S8.I1 S9.IX) (S8.I0 S8.IX)
+    
+    (S7.I7 S7.IX) (S7.I6 S7.IX) (S7.I5 S8.IX) (S7.I4 S7.IX)
+    (S7.I3 S8.IX) (S7.I2 S8.IX) (S7.I1 S7.IX) (S7.I0 S7.IX)
+    
+    (S6.I7 S7.IX) (S6.I6 S6.IX) (S6.I5 S6.IX) (S6.I4 S6.IX)
+    (S6.I3 S6.IX) (S6.I2 S6.IX) (S6.I1 S6.IX) (S6.I0 S6.IX)
+    
+    (S5.I7 S5.IX) (S5.I6 S5.IX) (S5.I5 S5.IX) (S5.I4 S5.IX)
+    (S5.I3 S5.IX) (S5.I2 S5.IX) (S5.I1 S5.IX) (S5.I0 S6.IX)
+    
+    (S4.I7 S4.IX) (S4.I6 S4.IX) (S4.I5 S5.IX) (S4.I4 S5.IX)
+    (S4.I3 S4.IX) (S4.I2 S4.IX) (S4.I1 S4.IX) (S4.I0 S4.IX)
+    
+    (S3.I7 S3.IX) (S3.I6 S3.IX) (S3.I5 S3.IX) (S3.I4 S3.IX)
+    (S3.I3 S4.IX) (S3.I2 S12.IX) (S3.I1 S3.IX) (S3.I0 S3.IX)
+    
+    (S2.I7 S2.IX) (S2.I6 S2.IX) (S2.I5 S2.IX) (S2.I4 S2.IX)
+    (S2.I3 S2.IX) (S2.I2 S3.IX) (S2.I1 S2.IX) (S2.I0 S2.IX)
+    
+    (S1.I7 S1.IX) (S1.I6 S1.IX) (S1.I5 S1.IX) (S1.I4 S1.IX)
+    (S1.I3 S1.IX) (S1.I2 S2.IX) (S1.I1 S1.IX) (S1.I0 S1.IX)
+    
+    (S0.I7 S0.IX) (S0.I6 S0.IX) (S0.I5 S0.IX) (S0.I4 S0.IX)
+    (S0.I3 S0.IX) (S0.I2 S0.IX) (S0.I1 S1.IX) (S0.I0 S0.IX)))
+
+
+(define NUM->SI
+  '((0 root) (1 S0.I0) (2 S0.I1) (4 S0.I2) (8 S0.I3)
+    (16 S0.I4) (32 S0.I5) (64 S0.I6) (128 S0.I7)
+  
+    (256 S1.I0) (512 S1.I1) (1024 S1.I2) (2048 S1.I3) (4096 S1.I4) (8192 S1.I5)
+    (16384 S1.I6) (32768 S1.I7) 
+    
+    (65536 S2.I0) (131072 S2.I1) (262144 S2.I2) (524288 S2.I3) (1048576 S2.I4)
+    (2097152 S2.I5) (4194304 S2.I6) (8388608 S2.I7)
+      
+    (16777216 S3.I0) (33554432 S3.I1) (67108864 S3.I2) (134217728 S3.I3)
+    (268435456 S3.I4) (536870912 S3.I5) (1073741824 S3.I6) (2147483648 S3.I7)
+      
+    (4294967296 S4.I0) (8589934592 S4.I1) (17179869184 S4.I2) (34359738368 S4.I3)
+    (68719476736 S4.I4) (137438953472 S4.I5) (274877906944 S4.I6) (549755813888 S4.I7)
+    
+    (1099511627776 S5.I0) (2199023255552 S5.I1) (4398046511104 S5.I2) (8796093022208 S5.I3)
+    (17592186044416 S5.I4) (35184372088832 S5.I5) (70368744177664 S5.I6) (140737488355328 S5.I7)
+    
+    (281474976710656 S6.I0) (562949953421312 S6.I1) (1125899906842624 S6.I2)
+    (2251799813685248 S6.I3) (4503599627370496 S6.I4) (9007199254740992 S6.I5)
+    (18014398509481984 S6.I6) (36028797018963968 S6.I7)
+    
+    (72057594037927936 S7.I0) (144115188075855872 S7.I1) (288230376151711744 S7.I2)
+    (576460752303423488 S7.I3) (1152921504606846976 S7.I4) (2305843009213693952 S7.I5)
+    (4611686018427387904 S7.I6) (9223372036854775808 S7.I7)
+    
+    (18446744073709551616 S8.I0) (36893488147419103232 S8.I1) (73786976294838206464 S8.I2)
+    (147573952589676412928 S8.I3) (295147905179352825856 S8.I4) (590295810358705651712 S8.I5)
+    (1180591620717411303424 S8.I6) (2361183241434822606848 S8.I7)
+    
+    (4722366482869645213696 S9.I0) (9444732965739290427392 S9.I1) (18889465931478580854784 S9.I2)
+    (37778931862957161709568 S9.I3) (75557863725914323419136 S9.I4)
+    (151115727451828646838272 S9.I5) (302231454903657293676544 S9.I6)
+    (604462909807314587353088 S9.I7)
+    
+    (1208925819614629174706176 S10.I0) (2417851639229258349412352 S10.I1)
+    (4835703278458516698824704 S10.I2) (9671406556917033397649408 S10.I3)
+    (19342813113834066795298816 S10.I4) (38685626227668133590597632 S10.I5)
+    (77371252455336267181195264 S10.I6) (154742504910672534362390528 S10.I7)
+    
+    (309485009821345068724781056 S11.I0) (618970019642690137449562112 S11.I1)
+    (1237940039285380274899124224 S11.I2) (2475880078570760549798248448 S11.I3)
+    (4951760157141521099596496896 S11.I4) (9903520314283042199192993792 S11.I5)
+    (19807040628566084398385987584 S11.I6) (39614081257132168796771975168 S11.I7)
+    
+    (79228162514264337593543950336 S12.I0) (158456325028528675187087900672 S12.I1)
+    (316912650057057350374175801344 S12.I2) (633825300114114700748351602688 S12.I3)
+    (1267650600228229401496703205376 S12.I4) (2535301200456458802993406410752 S12.I5)
+    (5070602400912917605986812821504 S12.I6) (10141204801825835211973625643008 S12.I7)
+    
+    (20282409603651670423947251286016 S13.I0) (40564819207303340847894502572032 S13.I1)
+    (81129638414606681695789005144064 S13.I2) (162259276829213363391578010288128 S13.I3)
+    (324518553658426726783156020576256 S13.I4) (649037107316853453566312041152512 S13.I5)
+    (1298074214633706907132624082305024 S13.I6) (2596148429267413814265248164610048 S13.I7)
+    
+    (5192296858534827628530496329220096 S14.I0) (10384593717069655257060992658440192 S14.I1)
+    (20769187434139310514121985316880384 S14.I2) (41538374868278621028243970633760768 S14.I3)
+    (83076749736557242056487941267521536 S14.I4) (166153499473114484112975882535043072 S14.I5)
+    (332306998946228968225951765070086144 S14.I6) (664613997892457936451903530140172288 S14.I7)
+    
+    (1329227995784915872903807060280344576 S15.I0)
+    (2658455991569831745807614120560689152 S15.I1)
+    (5316911983139663491615228241121378304 S15.I2)
+    (10633823966279326983230456482242756608 S15.I3)
+    (21267647932558653966460912964485513216 S15.I4)
+    (42535295865117307932921825928971026432 S15.I5)
+    (85070591730234615865843651857942052864 S15.I6)
+    (170141183460469231731687303715884105728 S15.I7)
+      
+    (340282366920938463463374607431768211456 S16.I0)
+    (680564733841876926926749214863536422912 S16.I1)
+    (1361129467683753853853498429727072845824 S16.I2)
+    (2722258935367507707706996859454145691648 S16.I3)
+    (5444517870735015415413993718908291383296 S16.I4)
+    (10889035741470030830827987437816582766592 S16.I5)
+    (21778071482940061661655974875633165533184 S16.I6)
+    (43556142965880123323311949751266331066368 S16.I7)
+      
+    (87112285931760246646623899502532662132736 S17.I0)
+    (174224571863520493293247799005065324265472 S17.I1)
+    (348449143727040986586495598010130648530944 S17.I2)
+    (696898287454081973172991196020261297061888 S17.I3)
+    (1393796574908163946345982392040522594123776 S17.I4)
+    (2787593149816327892691964784081045188247552 S17.I5)
+    (5575186299632655785383929568162090376495104 S17.I6)
+    (11150372599265311570767859136324180752990208 S17.I7)
+      
+    (22300745198530623141535718272648361505980416 S18.I0)
+    (44601490397061246283071436545296723011960832 S18.I1)
+    (89202980794122492566142873090593446023921664 S18.I2)
+    (178405961588244985132285746181186892047843328 S18.I3)
+    (356811923176489970264571492362373784095686656 S18.I4)
+    (713623846352979940529142984724747568191373312 S18.I5)
+    (1427247692705959881058285969449495136382746624 S18.I6)
+    (2854495385411919762116571938898990272765493248 S18.I7)
+      
+    (5708990770823839524233143877797980545530986496 S19.I0)
+    (11417981541647679048466287755595961091061972992 S19.I1)
+    (22835963083295358096932575511191922182123945984 S19.I2)
+    (45671926166590716193865151022383844364247891968 S19.I3)
+    (91343852333181432387730302044767688728495783936 S19.I4)
+    (182687704666362864775460604089535377456991567872 S19.I5)
+    (365375409332725729550921208179070754913983135744 S19.I6)
+    (730750818665451459101842416358141509827966271488 S19.I7)
+      
+    (1461501637330902918203684832716283019655932542976 S20.I0)
+    (2923003274661805836407369665432566039311865085952 S20.I1)
+    (5846006549323611672814739330865132078623730171904 S20.I2)
+    (11692013098647223345629478661730264157247460343808 S20.I3)
+    (23384026197294446691258957323460528314494920687616 S20.I4)
+    (46768052394588893382517914646921056628989841375232 S20.I5)
+    (93536104789177786765035829293842113257979682750464 S20.I6)
+    (187072209578355573530071658587684226515959365500928 S20.I7)
+      
+    (374144419156711147060143317175368453031918731001856 S21.I0)
+    (748288838313422294120286634350736906063837462003712 S21.I1)
+    (1496577676626844588240573268701473812127674924007424 S21.I2)
+    (2993155353253689176481146537402947624255349848014848 S21.I3)
+    (5986310706507378352962293074805895248510699696029696 S21.I4)
+    (11972621413014756705924586149611790497021399392059392 S21.I5)
+    (23945242826029513411849172299223580994042798784118784 S21.I6)
+    (47890485652059026823698344598447161988085597568237568 S21.I7)
+      
+    (95780971304118053647396689196894323976171195136475136 S22.I0)
+    (191561942608236107294793378393788647952342390272950272 S22.I1)
+    (383123885216472214589586756787577295904684780545900544 S22.I2)
+    (766247770432944429179173513575154591809369561091801088 S22.I3)
+    (1532495540865888858358347027150309183618739122183602176 S22.I4)
+    (3064991081731777716716694054300618367237478244367204352 S22.I5)
+    (6129982163463555433433388108601236734474956488734408704 S22.I6)
+    (12259964326927110866866776217202473468949912977468817408 S22.I7)
+      
+    (24519928653854221733733552434404946937899825954937634816 S23.I0)
+    (49039857307708443467467104868809893875799651909875269632 S23.I1)
+    (98079714615416886934934209737619787751599303819750539264 S23.I2)
+    (196159429230833773869868419475239575503198607639501078528 S23.I3)
+    (392318858461667547739736838950479151006397215279002157056 S23.I4)
+    (784637716923335095479473677900958302012794430558004314112 S23.I5)
+    (1569275433846670190958947355801916604025588861116008628224 S23.I6)
+    (3138550867693340381917894711603833208051177722232017256448 S23.I7)
+      
+    (6277101735386680763835789423207666416102355444464034512896 S24.I0)
+    (12554203470773361527671578846415332832204710888928069025792 S24.I1)
+    (25108406941546723055343157692830665664409421777856138051584 S24.I2)
+    (50216813883093446110686315385661331328818843555712276103168 S24.I3)
+    (100433627766186892221372630771322662657637687111424552206336 S24.I4)
+    (200867255532373784442745261542645325315275374222849104412672 S24.I5)
+    (401734511064747568885490523085290650630550748445698208825344 S24.I6)
+    (803469022129495137770981046170581301261101496891396417650688 S24.I7)
+      
+    (1606938044258990275541962092341162602522202993782792835301376 S25.I0)
+    (3213876088517980551083924184682325205044405987565585670602752 S25.I1)
+    (6427752177035961102167848369364650410088811975131171341205504 S25.I2)
+    (12855504354071922204335696738729300820177623950262342682411008 S25.I3)
+    (25711008708143844408671393477458601640355247900524685364822016 S25.I4)
+    (51422017416287688817342786954917203280710495801049370729644032 S25.I5)
+    (102844034832575377634685573909834406561420991602098741459288064 S25.I6)
+    (205688069665150755269371147819668813122841983204197482918576128 S25.I7)
+      
+    (411376139330301510538742295639337626245683966408394965837152256 S26.I0)
+    (822752278660603021077484591278675252491367932816789931674304512 S26.I1)
+    (1645504557321206042154969182557350504982735865633579863348609024 S26.I2)
+    (3291009114642412084309938365114701009965471731267159726697218048 S26.I3)
+    (6582018229284824168619876730229402019930943462534319453394436096 S26.I4)
+    (13164036458569648337239753460458804039861886925068638906788872192 S26.I5)
+    (26328072917139296674479506920917608079723773850137277813577744384 S26.I6)
+    (52656145834278593348959013841835216159447547700274555627155488768 S26.I7)
+      
+    (105312291668557186697918027683670432318895095400549111254310977536 S27.I0)
+    (210624583337114373395836055367340864637790190801098222508621955072 S27.I1)
+    (421249166674228746791672110734681729275580381602196445017243910144 S27.I2)
+    (842498333348457493583344221469363458551160763204392890034487820288 S27.I3)
+    (1684996666696914987166688442938726917102321526408785780068975640576 S27.I4)
+    (3369993333393829974333376885877453834204643052817571560137951281152 S27.I5)
+    (6739986666787659948666753771754907668409286105635143120275902562304 S27.I6)
+    (13479973333575319897333507543509815336818572211270286240551805124608 S27.I7)
+      
+    (26959946667150639794667015087019630673637144422540572481103610249216 S28.I0)
+    (53919893334301279589334030174039261347274288845081144962207220498432 S28.I1)
+    (107839786668602559178668060348078522694548577690162289924414440996864 S28.I2)
+    (215679573337205118357336120696157045389097155380324579848828881993728 S28.I3)
+    (431359146674410236714672241392314090778194310760649159697657763987456 S28.I4)
+    (862718293348820473429344482784628181556388621521298319395315527974912 S28.I5)
+    (1725436586697640946858688965569256363112777243042596638790631055949824 S28.I6)
+    (3450873173395281893717377931138512726225554486085193277581262111899648 S28.I7)
+      
+    (6901746346790563787434755862277025452451108972170386555162524223799296 S29.I0)
+    (13803492693581127574869511724554050904902217944340773110325048447598592 S29.I1)
+    (27606985387162255149739023449108101809804435888681546220650096895197184 S29.I2)
+    (55213970774324510299478046898216203619608871777363092441300193790394368 S29.I3)
+    (110427941548649020598956093796432407239217743554726184882600387580788736 S29.I4)
+    (220855883097298041197912187592864814478435487109452369765200775161577472 S29.I5)
+    (441711766194596082395824375185729628956870974218904739530401550323154944 S29.I6)
+    (883423532389192164791648750371459257913741948437809479060803100646309888 S29.I7)
+      
+    (1766847064778384329583297500742918515827483896875618958121606201292619776 S30.I0)
+    (3533694129556768659166595001485837031654967793751237916243212402585239552 S30.I1)
+    (7067388259113537318333190002971674063309935587502475832486424805170479104 S30.I2)
+    (14134776518227074636666380005943348126619871175004951664972849610340958208 S30.I3)
+    (28269553036454149273332760011886696253239742350009903329945699220681916416 S30.I4)
+    (56539106072908298546665520023773392506479484700019806659891398441363832832 S30.I5)
+    (113078212145816597093331040047546785012958969400039613319782796882727665664 S30.I6)
+    (226156424291633194186662080095093570025917938800079226639565593765455331328 S30.I7)
+      
+    (452312848583266388373324160190187140051835877600158453279131187530910662656 S31.I0)
+    (904625697166532776746648320380374280103671755200316906558262375061821325312 S31.I1)
+    (1809251394333065553493296640760748560207343510400633813116524750123642650624 S31.I2)
+    (3618502788666131106986593281521497120414687020801267626233049500247285301248 S31.I3)
+    (7237005577332262213973186563042994240829374041602535252466099000494570602496 S31.I4)
+    (14474011154664524427946373126085988481658748083205070504932198000989141204992 S31.I5)
+    (28948022309329048855892746252171976963317496166410141009864396001978282409984 S31.I6)
+    (57896044618658097711785492504343953926634992332820282019728792003956564819968 S31.I7)))
+    
+
+;-------------------------------------------------------------------------------------------------
+
+(define set-ps-lines
+  (lambda ()
+    (set! ps16-s (decompose-map ns16-s))
+    (set! ps8-s (decompose-map ns8-s))
+    (set! ps4-s (decompose-map ns4-s))
+    (set! ps2-s (decompose-map ns2-s))
+    (set! ps1-s (decompose-map ns1-s))))
+
+;---------------------------------------------------------------------------------------------------
+
+(define double
+  (lambda (n work)
+    (cond ((= n largest-plus-one) work)
+          (else
+            (display work)
+            (newline)
+            (double (* 2 n) n)))))
+
+(define times-256
+  (lambda (n work)
+    (cond ((> n largest-plus-one) work)
+          (else
+            (display work)
+            (newline)
+            (times-256 (* 256 n) n)))))
+
+;---------------------------------------------------------------------------------------------------
+
+(define make-history
+  (lambda ()
+    (set! history-file    ; defined in nwsmlibr.txt
+      (cons
+        (vector TF-count
+                "out4" (translate out4-s) 
+                "out2" (translate out2-s) 
+                "out1" (translate out1-s)
+                "ns16" (translate ns16-s) 
+                "ns8"  (translate ns8-s) 
+                "ns4"  (translate ns4-s) 
+                "ns2"  (translate ns2-s) 
+                "ns1"  (translate ns1-s)
+                "ps16" (translate ps16-s)
+                "ps8"  (translate ps8-s)
+                "ps4"  (translate ps4-s)
+                "ps2"  (translate ps2-s)
+                "ps1"  (translate ps1-s))
+        history-file))))
+
+(define ps-history
+  (lambda ()
+    (newline)
+    (display "ps16 ")
+    (display (translate ps16-s))
+    (newline)
+    (newline)
+    (display "ps8  ")
+    (display (translate ps8-s))
+    (newline)
+    (newline)
+    (display "ps4  ")
+    (display (translate ps4-s))
+    (newline)
+    (newline)
+    (display "ps2  ")
+    (display (translate ps2-s))
+    (newline)
+    (newline)
+    (display "ps1  ")
+    (display (translate ps1-s))
+    (newline)
+    (newline)))
+
+(define ns-history
+  (lambda ()
+    (newline)
+    (display "ns16 ")
+    (display (translate ns16-s))
+    (newline)
+    (newline)
+    (display "ns8  ")
+    (display (translate ns8-s))
+    (newline)
+    (newline)
+    (display "ns4  ")
+    (display (translate ns4-s))
+    (newline)
+    (newline)
+    (display "ns2  ")
+    (display (translate ns2-s))
+    (newline)
+    (newline)
+    (display "ns1  ")
+    (display (translate ns1-s))
+    (newline)
+    (newline)))
+
+(define out-history
+  (lambda ()
+    (newline)
+    (display "out4  ")
+    (display (translate out4-s))
+    (newline)
+    (newline)
+    (display "out2  ")
+    (display (translate out2-s))
+    (newline)
+    (newline)
+    (display "out1  ")
+    (display (translate out1-s))
+    (newline)
+    (newline)))
+
+(define large-example
+  (lambda ()
+    (my-setup '(c6:0))
+    (ga)
+    (ga)
+    (ga)
+    (ga)
+    (ga)
+    (history)))
+
+;---------------------------------------------------------------------------------------------------
+

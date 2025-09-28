@@ -1,0 +1,399 @@
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;;;;;    nwsmfltr_WIP-1.txt   8 Aug 2016    2:21PM    ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+; An experiment to define filter helpers at top level to make trace more useful
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;                                                                         ;;
+;; DROP-FAULTS operates on one slot at a time                              ;;
+;;                                                                         ;;
+;; DROP-FAULTS examines a list of named faults, each having a sub-list     ;;
+;;   of labelled Boolean functions of present-state and input variables,   ;;
+;;   and removes any named fault and its sub-list if the fault is a        ;;
+;;   member of the detected-faults list.                                   ;;
+;;                                                                         ;;
+;; DROP-FAULTS also examines each sub-list of labelled functions and       ;;
+;;   discards each labelled function having a function value of            ;;
+;;   *all-zeros*, and if a sub-list has no remaining labelled functions,   ;;
+;;   discards the entire named fault.                                      ;;
+;;                                                                         ;;
+;; The format of a slot is:                                                ;;
+;;   (..(name (..(label (func))..))..)                                     ;;
+;;                                                                         ;;
+;; The sub-list of labelled functions has format:                          ;;
+;;            (..(label (func))..)                                         ;;
+;;                                                                         ;;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+(define DROP-FAULTS
+  (lambda (slot)
+    (letrec ((helper-1
+               (lambda (R-slot WORK-1)
+                 (cond ((null? R-slot) WORK-1)
+                       ((member (caar R-slot) detected-faults)
+                        (helper-1 (cdr R-slot) (delete-duplicates WORK-1)))
+                       (else
+                         (let ((r-terms
+                               (list (helper-2 (cadar R-slot) '()))))
+                           (if (null? (car r-terms))
+                               (helper-1 (cdr R-slot) (delete-duplicates WORK-1))
+                               (helper-1 (cdr R-slot)
+                                         (delete-duplicates
+                                           (cons (cons (caar R-slot) r-terms)
+                                                 WORK-1)))))))))
+             (helper-2
+               (lambda (sub-list WORK-2)
+                 (cond ((null? sub-list) WORK-2)
+                       ((equal? (cadar sub-list) *all-zeros*)
+                        (helper-2 (cdr sub-list) (delete-duplicates WORK-2)))
+                       (else
+                         (helper-2 (cdr sub-list)
+                           (delete-duplicates
+                             (cons (car sub-list) WORK-2))))))))
+      (helper-1 slot '()))))
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;                                                                         ;;
+;; FILTER-2 performs a sorting function for the 2-input gates. Since all   ;;
+;;   faults are being processed in a single pass through the circuit, the  ;;
+;;   inputs to the gates are collections, lists, of named faults, each     ;;
+;;   including a sub-list of labelled Boolean functions of present-state   ;;
+;;   and input combinations. In order to apply a logic combining rule it   ;;
+;;   is necessary to select a particular named fault and a specific one of ;;
+;;   its labelled Boolean functions for each of the gate inputs. That's    ;;
+;;   the job of FILTER-2. Each of the named faults is considered, one at a ;;
+;;   time, as is each of its labelled Boolean functions. After a specif    ;;
+;;   pair of labelled functions is acted upon by applying the rule of the  ;;
+;;   gate, the result is labelled and placed into a new sub-list of all    ;;
+;;   the results for a specific named fault, and finally all the results   ;;
+;;   for the output of the gate are combined into a single list.           ;;
+;;                                                                         ;;
+;; FILTER-2 performs this sorting task using two helpers, helper-1,2.      ;;
+;;   Helper-1 insures that the same named fault is applied to each of the  ;;
+;;   two gate inputs. Helper-2 selects the labelled functions, one-at-a-   ;;
+;;   time, and insures that the two gate inputs operate on functions       ;;
+;;   having the same label at the same time. The labels are integers, and  ;;
+;;   label-0 is reserved for local faults. Label-0 "matches" every label   ;;
+;;   insuring that local fault interacts with every labelled function.     ;;
+;;                                                                         ;;
+;; FILTER-3 performs the same functions for three-input gates.             ;;
+;;                                                                         ;;
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+(define FILTER-2
+  (lambda (CORE slot-1 slot-2 I1=0 I1=1 I2=0 I2=1)
+      (helper-1-filter-2 CORE slot-1 slot-2 I1=0 I1=1 I2=0 I2=1 '())))
+
+(define helper-1-filter-2
+         (lambda (CORE SL1 SL2 I10 I11 I20 I21 WORK-1)
+           (cond ((and (null? SL1) (null? SL2)) WORK-1)
+                 ((null? SL1)
+                  (let* ((F2 (car SL2))
+                         (NM2 (car F2))
+                         (RESULT (helper-2-filter-2 CORE '() (cadr F2) (cadr F2)
+                                           I10 I11 I20 I21 '())))
+                    (helper-1-filter-2 CORE '() (cdr SL2) I10 I11 I20 I21
+                              (cons (cons NM2 (list RESULT)) WORK-1))))
+                 ((null? SL2)
+                  (let* ((F1 (car SL1))
+                         (NM1 (car F1))
+                         (RESULT (helper-2-filter-2 CORE (cadr F1) '() '()
+                                           I10 I11 I20 I21 '())))
+                    (helper-1-filter-2 CORE (cdr SL1) '() I10 I11 I20 I21
+                              (cons (cons NM1 (list RESULT)) WORK-1))))
+                 (else
+                   (let* ((F1 (car SL1))
+                          (NM1 (car F1))
+                          (F2 (assoc NM1 SL2))
+                          (NUSL2 (if F2 (remove F2 SL2) SL2))
+                          (RESULT (helper-2-filter-2 CORE (cadr F1) (if F2 (cadr F2) '())
+                                            (if F2 (cadr F2) '()) I10 I11 I20 I21 '())))
+                    (helper-1-filter-2 CORE (cdr SL1) NUSL2 I10 I11 I20 I21
+                              (cons (cons NM1 (list RESULT)) WORK-1)))))))
+
+(define helper-2-filter-2
+         (lambda (CORE ss1 ss2 copy2 I10 I11 I20 I21 WORK-2)
+           (cond ((and (null? ss1) (null? ss2)) WORK-2)
+;---------------------------------------------------------------------------------------
+                 ((null? ss1)
+                  (let* ((OBJ2 (car ss2))
+                         (LBL2 (car OBJ2))
+                         (FNC2 (cadr OBJ2))
+                         (func (CORE *all-zeros* FNC2 I10 I11 I20 I21))
+                         (INF (list LBL2 func)))
+                    (helper-2-filter-2 CORE '() (cdr ss2) copy2 I10 I11 I20 I21
+                              (cons INF WORK-2))))
+;---------------------------------------------------------------------------------------
+                 ((null? ss2)
+                  (let* ((OBJ1 (car ss1))
+                         (LBL1 (car OBJ1))
+                         (FNC1 (cadr OBJ1))
+                         (func (CORE FNC1 *all-zeros* I10 I11 I20 I21))
+                         (INF (list LBL1 func)))
+                    (helper-2-filter-2 CORE (cdr ss1) '() copy2 I10 I11 I20 I21                 
+                              (cons INF WORK-2))))
+;---------------------------------------------------------------------------------------
+                 (else
+                  (let* ((OBJ1 (car ss1))
+                         (LBL1 (car OBJ1))
+                         (FNC1 (cadr OBJ1))
+                         (OBJ2 (car ss2))
+                         (LBL2 (car OBJ2))
+                         (FNC2 (cadr OBJ2))
+                         (L-L (= LBL1 LBL2))
+                         (O-N (and (= 0 LBL1) (not (= 0 LBL2))))
+                         (N-O (and (not (= 0 LBL1)) (= 0 LBL2)))
+                         (create (or L-L O-N N-O))
+                         (label (if O-N LBL2 LBL1)) 
+                         (func
+                           (if create (CORE FNC1 FNC2
+                                            I10 I11 I20 I21)))
+                         (INF (list label func))
+                         (end-ss2 (null? (cdr ss2))))
+                    (cond ((not end-ss2)
+                           (helper-2-filter-2 CORE ss1 (cdr ss2) copy2 I10 I11 I20 I21
+                                     (if create (cons INF WORK-2) WORK-2)))
+                          (end-ss2
+                           (helper-2-filter-2 CORE (cdr ss1) copy2 copy2 I10 I11 I20 I21
+                                     (if create (cons INF WORK-2) WORK-2)))))))))
+;---------------------------------------------------------------------------------------
+
+
+(define FILTER-3
+  (lambda (CORE slot-1 slot-2 slot-3 I1=0 I1=1 I2=0 I2=1 I3=0 I3=1)
+      (helper-1-filter-3 CORE slot-1 slot-2 slot-3
+                     I1=0 I1=1 I2=0 I2=1 I3=0 I3=1 '())))
+
+(define helper-1-filter-3
+         (lambda (CORE SL1 SL2 SL3 I10 I11 I20 I21 I30 I31 WORK-1)
+           (cond ((and (null? SL1) (null? SL2) (null? SL3)) WORK-1)
+                 ((and (null? SL1) (null? SL2))
+                  (let* ((F3 (car SL3))
+                         (NM3 (car F3))
+                         (RESULT
+                           (helper-2-filter-3 CORE '() '() (cadr F3) '() (cadr F3)
+                                     I10 I11 I20 I21 I30 I31 '())))
+                    (helper-1-filter-3 CORE '() '() (cdr SL3)
+                              I10 I11 I20 I21 I30 I31
+                              (cons (cons NM3 (list RESULT)) WORK-1))))
+                 ((and (null? SL1) (null? SL3))
+                  (let* ((F2 (car SL2))
+                         (NM2 (car F2))
+                         (RESULT
+                           (helper-2-filter-3 CORE '() (cadr F2) '() (cadr F2) '()
+                                     I10 I11 I20 I21 I30 I31 '())))
+                    (helper-1-filter-3 CORE '() (cdr SL2) '()
+                              I10 I11 I20 I21 I30 I31
+                              (cons (cons NM2 (list RESULT)) WORK-1))))
+                 ((null? SL1)
+                  (let* ((F2 (car SL2))
+                         (NM2 (car F2))
+                         (F3 (assoc NM2 SL3))
+                         (NUSL3 (if F3 (remove F3 SL3) SL3))
+                         (RESULT
+                           (helper-2-filter-3 CORE '() (cadr F2) (if F3 (cadr F3) '())
+                                     (cadr F2) (if F3 (cadr F3) '())
+                                     I10 I11 I20 I21 I30 I31 '())))
+                    (helper-1-filter-3 CORE '() (cdr SL2) NUSL3
+                              I10 I11 I20 I21 I30 I31
+                              (cons (cons NM2 (list RESULT)) WORK-1))))
+                 ((and (null? SL2) (null? SL3))
+                  (let* ((F1 (car SL1))
+                         (NM1 (car F1))
+                         (RESULT
+                           (helper-2-filter-3 CORE (cadr F1) '() '() '() '()
+                                     I10 I11 I20 I21 I30 I31 '())))
+                    (helper-1-filter-3 CORE (cdr SL1) '() '()
+                              I10 I11 I20 I21 I30 I31
+                              (cons (cons NM1 (list RESULT)) WORK-1))))
+                 ((null? SL2)
+                  (let* ((F1 (car SL1))
+                         (NM1 (car F1))
+                         (F3 (assoc NM1 SL3))
+                         (NUSL3 (if F3 (remove F3 SL3) SL3))
+                         (RESULT
+                           (helper-2-filter-3 CORE (cadr F1) '() (if F3 (cadr F3) '())
+                                     '() (if F3 (cadr F3) '())
+                                     I10 I11 I20 I21 I30 I31 '())))
+                    (helper-1-filter-3 CORE (cdr SL1) '() NUSL3
+                              I10 I11 I20 I21 I30 I31
+                              (cons (cons NM1 (list RESULT)) WORK-1))))
+                 ((null? SL3)
+                  (let* ((F1 (car SL1))
+                         (NM1 (car F1))
+                         (F2 (assoc NM1 SL2))
+                         (NUSL2 (if (null? F2) SL2 (remove F2 SL2)))
+                         (RESULT
+                           (helper-2-filter-3 CORE (cadr F1) (if F2 (cadr F2) '()) '()
+                                     (if F2 (cadr F2) '()) '()
+                                     I10 I11 I20 I21 I30 I31 '())))
+                    (helper-1-filter-3 CORE (cdr SL1) NUSL2 '()
+                              I10 I11 I20 I21 I30 I31
+                              (cons (cons NM1 (list RESULT)) WORK-1))))
+                 (else
+                   (let* ((F1 (car SL1))
+                          (NM1 (car F1))
+                          (F2 (assoc NM1 SL2))
+                          (F3 (assoc NM1 SL3))
+                          (NUSL2 (if (null? F2) SL2 (remove F2 SL2)))
+                          (NUSL3 (if (null? F3) SL3 (remove F3 SL3)))
+                          (RESULT
+                            (helper-2-filter-3 CORE (cadr F1) (if F2 (cadr F2) '())
+                                     (if F3 (cadr F3) '())
+                                     (if F2 (cadr F2) '()) (if F3 (cadr F3) '())
+                                     I10 I11 I20 I21 I30 I31 '())))
+                     (helper-1-filter-3 CORE (cdr SL1) NUSL2 NUSL3
+                               I10 I11 I20 I21 I30 I31
+                               (cons (cons NM1 (list RESULT)) WORK-1)))))))
+
+(define helper-2-filter-3
+         (lambda (CORE ss1 ss2 ss3 copy2 copy3 I10 I11 I20 I21 I30 I31 WORK-2)
+           (cond ((and (null? ss1) (null? ss2) (null? ss3)) WORK-2)
+;---------------------------------------------------------------------------------------
+                 ((and (null? ss1) (null? ss2))
+                  (let* ((OBJ3 (car ss3))
+                         (LBL3 (car OBJ3))
+                         (FNC3 (cadr OBJ3))
+                         (func
+                           (CORE *all-zeros* *all-zeros* FNC3 I10 I11 I20 I21 I30 I31))
+                         (INF (list LBL3 func)))
+                    (helper-2-filter-3 CORE '() '() (cdr ss3) copy2 copy3 
+                              I10 I11 I20 I21 I30 I31 (cons INF WORK-2))))
+;---------------------------------------------------------------------------------------
+                 ((and (null? ss1) (null? ss3))
+                  (let* ((OBJ2 (car ss2))
+                         (LBL2 (car OBJ2))
+                         (FNC2 (cadr OBJ2))
+                         (func
+                           (CORE *all-zeros* FNC2 *all-zeros* I10 I11 I20 I21 I30 I31))
+                         (INF (list LBL2 func)))
+                    (helper-2-filter-3 CORE '() (cdr ss2) '() copy2 copy3
+                              I10 I11 I20 I21 I30 I31 (cons INF WORK-2))))
+;---------------------------------------------------------------------------------------
+                 ((and (null? ss2) (null? ss3))
+                  (let* ((OBJ1 (car ss1))
+                         (LBL1 (car OBJ1))
+                         (FNC1 (cadr OBJ1))
+                         (func
+                           (CORE FNC1 *all-zeros* *all-zeros* I10 I11 I20 I21 I30 I31))
+                         (INF (list LBL1 func)))
+                    (helper-2-filter-3 CORE (cdr ss1) '() '() copy2 copy3
+                              I10 I11 I20 I21 I30 I31 (cons INF WORK-2))))
+;---------------------------------------------------------------------------------------
+                 ((null? ss1)
+                  (let* ((OBJ2 (car ss2))
+                         (LBL2 (car OBJ2))
+                         (FNC2 (cadr OBJ2))
+                         (OBJ3 (car ss3))
+                         (LBL3 (car OBJ3))
+                         (FNC3 (cadr OBJ3))
+                         (L-L (= LBL2 LBL3))
+                         (O-N (and (= 0 LBL2) (not (= 0 LBL3))))
+                         (N-O (and (not (= 0 LBL2)) (= 0 LBL3)))
+                         (create (or L-L O-N N-O))
+                         (label (if O-N LBL3 LBL2)) 
+                         (func
+                           (if create (CORE *all-zeros* FNC2 FNC3
+                                            I10 I11 I20 I21 I30 I31)))
+                         (INF (list label func))
+                         (end-ss3 (null? (cdr ss3))))
+                    (cond ((not end-ss3)
+                           (helper-2-filter-3 CORE '() ss2 (cdr ss3) copy2 copy3
+                                     I10 I11 I20 I21 I30 I31
+                                     (if create (cons INF WORK-2) WORK-2)))
+                          (end-ss3
+                           (helper-2-filter-3 CORE '() (cdr ss2) copy3 copy2 copy3
+                                     I10 I11 I20 I21 I30 I31
+                                     (if create (cons INF WORK-2) WORK-2))))))
+;---------------------------------------------------------------------------------------
+                 ((null? ss2)
+                  (let* ((OBJ1 (car ss1))
+                         (LBL1 (car OBJ1))
+                         (FNC1 (cadr OBJ1))
+                         (OBJ3 (car ss3))
+                         (LBL3 (car OBJ3))
+                         (FNC3 (cadr OBJ3))
+                         (L-L (= LBL1 LBL3))
+                         (O-N (and (= 0 LBL1) (not (= 0 LBL3))))
+                         (N-O (and (not (= 0 LBL1)) (= 0 LBL3)))
+                         (create (or L-L O-N N-O))
+                         (label (if O-N LBL3 LBL1)) 
+                         (func
+                           (if create (CORE FNC1 *all-zeros* FNC3
+                                            I10 I11 I20 I21 I30 I31)))
+                         (INF (list label func))
+                         (end-ss3 (null? (cdr ss3))))
+                    (cond ((not end-ss3)
+                           (helper-2-filter-3 CORE ss1 '() (cdr ss3) copy2 copy3
+                                     I10 I11 I20 I21 I30 I31
+                                     (if create (cons INF WORK-2) WORK-2)))
+                          (end-ss3
+                           (helper-2-filter-3 CORE (cdr ss1) '() copy3 copy2 copy3
+                                     I10 I11 I20 I21 I30 I31
+                                     (if create (cons INF WORK-2) WORK-2))))))
+;---------------------------------------------------------------------------------------
+                 ((null? ss3)
+                  (let* ((OBJ1 (car ss1))
+                         (LBL1 (car OBJ1))
+                         (FNC1 (cadr OBJ1))
+                         (OBJ2 (car ss2))
+                         (LBL2 (car OBJ2))
+                         (FNC2 (cadr OBJ2))
+                         (L-L (= LBL1 LBL2))
+                         (O-N (and (= 0 LBL1) (not (= 0 LBL2))))
+                         (N-O (and (not (= 0 LBL1)) (= 0 LBL2)))
+                         (create (or L-L O-N N-O))
+                         (label (if O-N LBL2 LBL1)) 
+                         (func
+                           (if create (CORE FNC1 FNC2 *all-zeros*
+                                            I10 I11 I20 I21 I30 I31)))
+                         (INF (list label func))
+                         (end-ss2 (null? (cdr ss2))))
+                    (cond ((not end-ss2)
+                           (helper-2-filter-3 CORE ss1 (cdr ss2) '() copy2 copy3
+                                     I10 I11 I20 I21 I30 I31
+                                     (if create (cons INF WORK-2) WORK-2)))
+                          (end-ss2
+                           (helper-2-filter-3 CORE (cdr ss1) copy2 '() copy2 copy3
+                                     I10 I11 I20 I21 I30 I31
+                                     (if create (cons INF WORK-2) WORK-2))))))
+;---------------------------------------------------------------------------------------
+                 (else
+                  (let* ((OBJ1 (car ss1))
+                         (LBL1 (car OBJ1))
+                         (FNC1 (cadr OBJ1))
+                         (OBJ2 (car ss2))
+                         (LBL2 (car OBJ2))
+                         (FNC2 (cadr OBJ2))
+                         (OBJ3 (car ss3))
+                         (LBL3 (car OBJ3))
+                         (FNC3 (cadr OBJ3))
+                         (L-L-L (= LBL1 LBL2 LBL3))
+                         (O-O-N (and (= 0 LBL1 LBL2) (not (= 0 LBL3)) (eq? FNC1 FNC2)))
+                         (O-N-O (and (not (= 0 LBL2)) (= 0 LBL1 LBL3) (eq? FNC1 FNC3)))
+                         (O-N-N (and (= 0 LBL1) (= LBL2 LBL3)))
+                         (N-O-O (and (not (= 0 LBL1)) (= 0 LBL2 LBL3) (eq? FNC2 FNC3)))
+                         (N-O-N (and (= LBL1 LBL3) (= 0 LBL2)))
+                         (N-N-O (and (= LBL1 LBL2) (= 0 LBL3)))
+                         (create (or L-L-L N-N-O N-O-N N-O-O O-N-N O-N-O O-O-N))
+                         (label
+                           (cond (O-O-N LBL3)
+                                 ((or O-N-N O-N-O) LBL2)
+                                 (else LBL1)))
+                         (func (CORE FNC1 FNC2 FNC3 I10 I11 I20 I21 I30 I31))
+                         (INF (list label func))
+                         (end-ss2 (null? (cdr ss2)))
+                         (end-ss3 (null? (cdr ss3))))
+                     (cond
+                        ((not end-ss3)
+                         (helper-2-filter-3 CORE ss1 ss2 (cdr ss3) copy2 copy3
+                                   I10 I11 I20 I21 I30 I31
+                                   (if create (cons INF WORK-2) WORK-2)))
+                        (end-ss3
+                         (helper-2-filter-3 CORE ss1 (cdr ss2) copy3 copy2 copy3
+                                   I10 I11 I20 I21 I30 I31
+                                   (if create (cons INF WORK-2) WORK-2)))
+                        ((and end-ss2 end-ss3)
+                         (helper-2-filter-3 CORE (cdr ss1) copy2 copy3 copy2 copy3
+                                   (if create (cons INF WORK-2) WORK-2)))))))))
+;---------------------------------------------------------------------------------------
